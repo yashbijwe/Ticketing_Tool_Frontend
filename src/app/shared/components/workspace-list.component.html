@@ -1,0 +1,71 @@
+
+    <section class="page" [class.support-page]="title === 'IT Support'">
+      <header><div>@if (title === 'IT Support') {<h1>{{supportView === 'dashboard' ? 'IT Support requests' : supportHeading}}</h1><p class="page-subtitle">{{supportDescription()}}</p>} @else {<nav>{{breadcrumb}}</nav><h1>{{title}}</h1>}</div>@if(canCreate() && title !== 'IT Support'){<a class="primary" [routerLink]="createRoute()">{{'Create '+(title==='Projects'?'project':'Ticket')}}</a>}</header>
+      @if (title === 'IT Support' && supportView !== 'mine' && supportView !== 'dashboard' && supportView !== 'assigned' && supportView !== 'escalations') {
+        <h2>{{supportHeading}}</h2>
+      }
+      @if (supportStats(); as stats) {
+        <div class="support-metrics" aria-label="Support queue summary">
+          <article class="metric-new"><span><small>New</small><strong>{{stats.openRequests}}</strong><small>Open requests</small></span></article>
+          <article><span><small>Waiting on user</small><strong>{{stats.waitingOnUserRequests}}</strong><small>Response needed</small></span></article>
+          <article><span><small>In progress</small><strong>{{stats.inProgressRequests}}</strong><small>Being worked on</small></span></article>
+          <article><span><small>Resolved today</small><strong>{{stats.resolvedTodayCount}}</strong><small>Average {{stats.averageResolutionHours == null ? 'unavailable' : (stats.averageResolutionHours | number:'1.0-1') + ' hours'}}</small></span></article>
+        </div>
+      }
+      @if (title === 'IT Support') {
+        <nav class="queue-tabs" aria-label="Support request views">
+          @for(link of permissions.supportLinks(); track link.path) {
+            @if (['dashboard', 'assigned'].includes(link.path)) {
+              <a [routerLink]="['/it-support', link.path]" [class.active]="supportView === link.path" [attr.aria-current]="supportView === link.path ? 'page' : null">{{supportViewLabel(link.path)}}</a>
+            }
+          }
+        </nav>
+      }
+      @if (statsError()) { <p role="alert">{{ statsError() }}</p> }
+      @if (supportView === 'dashboard' && assignedOnly) {
+        <p>Showing requests assigned to you.</p>
+      }
+      @if (title === 'Tickets') {
+        <form class="ticket-key-search" (ngSubmit)="searchByTicketKey()">
+          <label for="ticket-key-search">Ticket key</label>
+          <div>
+            <input id="ticket-key-search" [(ngModel)]="ticketKeySearch" name="ticketKeySearch" (ngModelChange)="clearKeyLookup()" placeholder="Search by ticket key (e.g. PROJ-101)" autocomplete="off">
+            <button class="secondary" type="submit" [disabled]="keySearchLoading()">{{keySearchLoading() ? 'Searching...' : 'Search'}}</button>
+          </div>
+        </form>
+        @if (keySearchLoading()) { <p class="key-search-status" role="status">Searching for ticket...</p> }
+        @if (keySearchError()) { <p class="key-search-error" role="alert">{{keySearchError()}}</p> }
+        @if (keySearchResult(); as ticket) {
+          <a class="ticket-key-result" [routerLink]="['/tickets', ticket.id]">
+            <div class="ticket-key-result-title"><strong>{{ticket.ticketKey}}</strong><span>{{ticket.title}}</span></div>
+            <div class="ticket-key-facts">
+              <span><small>Status</small><strong>{{statusLabel(ticket.status)}}</strong></span>
+              <span><small>Priority</small><strong>{{statusLabel(ticket.priority)}}</strong></span>
+              <span><small>Assignee</small><strong>{{ticket.assignee?.fullName || 'Unassigned'}}</strong></span>
+            </div>
+          </a>
+        }
+      }
+      <div class="toolbar"><input [(ngModel)]="search" [placeholder]="'Search '+title.toLowerCase()" (keyup.enter)="applyFilters()">
+        @if(title==='Tickets'){<select [(ngModel)]="statusFilter"><option value="">All statuses</option>@for(status of ticketStatuses;track status){<option [value]="status">{{statusLabel(status)}}</option>}</select><select [(ngModel)]="priorityFilter"><option value="">All priorities</option>@for(priority of priorities;track priority){<option [value]="priority">{{priority}}</option>}</select>}
+        @if(title==='IT Support'){<select [(ngModel)]="statusFilter" [disabled]="supportView === 'escalations'"><option value="">All statuses</option>@for(status of supportStatuses;track status){<option [value]="status">{{statusLabel(status)}}</option>}</select><select [(ngModel)]="priorityFilter"><option value="">All priorities</option>@for(priority of priorities;track priority){<option [value]="priority">{{priority}}</option>}</select>}
+        <button class="secondary" type="button" (click)="applyFilters()">Apply</button>
+      </div>
+      @if (workloadLabel() && !loading() && !error()) {
+        <p role="status"><strong>{{workloadLabel()}}</strong> &middot; {{totalElements()}} matching requests {{filteredPage() ? 'on this page' : 'across all pages'}}</p>
+      }
+      @if (error()) { <div class="error" role="alert">{{error()}}</div> }
+      @if (loading()) { <p class="muted">Loading {{title.toLowerCase()}}...</p> }
+      <section class="table" [class.support-table]="title === 'IT Support'">
+        @if (title === 'IT Support') {
+          <div class="thead"><span>ID</span><span>Request</span><span>Category</span><span>Requested by</span><span>Priority</span><span>Status</span><span>Raised</span></div>
+        } @else {
+          <div class="thead"><span>{{primaryColumn}}</span><span>{{secondaryColumn}}</span><span>Status</span><span>Priority / updated</span></div>
+        }
+        @for(row of rows();track row.id){
+          @if(rowLink(row).length){<a class="tr" [routerLink]="rowLink(row)">@if(title==='IT Support'){<strong class="request-id">{{row.requestNumber||row.id}}</strong><strong class="request-subject">{{row.subject||row.name||row.title||'—'}}</strong><span>{{row.category||'—'}}</span><span>{{row.requester?.fullName||'—'}}</span><span><span class="priority" [attr.data-priority]="row.priority">{{statusLabel(row.priority||'')}}</span></span><span><span class="status" [attr.data-status]="row.status">{{statusLabel(row.status||'')}}</span></span><span class="request-date">{{row.createdAt|date:'d MMM'}}</span>} @else {<div><strong>{{row.projectKey||row.ticketKey||row.requestNumber||row.name||row.action||row.id}}</strong><span>{{row.name||row.title||row.subject||row.summary||row.entityType||''}}</span></div><span>{{row.category||row.type||row.projectKey||'—'}}</span><span class="status">{{statusLabel(row.status||'')}}</span><span>{{row.priority||((row.updatedAt||row.createdAt)|date:'mediumDate')||'—'}}</span>}</a>}
+          @else {<article class="tr"><div><strong>{{row.action||row.entityType||row.id}}</strong><span>{{row.summary||row.entityType||''}}</span></div><span>{{row.category||row.type||'—'}}</span><span class="status">{{row.status||'—'}}</span><span>{{(row.createdAt||row.updatedAt)|date:'mediumDate'}}</span></article>}
+        } @empty { <p class="empty">No {{title.toLowerCase()}} match these filters.</p> }
+      </section>
+      <footer class="pagination"><span>{{totalElements()}} {{totalElements() === 1 ? 'result' : 'results'}}{{filteredPage() ? ' on this page' : ''}}</span><div><button class="secondary" type="button" [disabled]="page()===0 || loading()" (click)="changePage(-1)">Previous</button><span>Page {{page()+1}}{{filteredPage() ? '' : ' of ' + totalPages()}}</span><button class="secondary" type="button" [disabled]="page()+1>=totalPages() || loading()" (click)="changePage(1)">Next</button></div></footer>
+    </section>

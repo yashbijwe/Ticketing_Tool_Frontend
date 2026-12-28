@@ -1,0 +1,22 @@
+
+    <section class="page">
+      <header><nav><a routerLink="/tickets">Tickets</a> / <a [routerLink]="['/tickets',ticketId]">{{ticket()?.ticketKey || 'Ticket'}}</a> / Edit</nav><h1>Edit ticket</h1></header>
+      @if (loading()) { <p class="muted">Loading ticket...</p> }
+      @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+      @if (ticket(); as current) {
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <div class="fields">
+            <label>Ticket type<select formControlName="type">@for(type of ticketTypes;track type){<option [value]="type">{{typeLabel(type)}}</option>}</select></label>
+            <label>Priority<select formControlName="priority"><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></label>
+            <label class="wide">Title<input formControlName="title" maxlength="250"></label>
+            <label class="wide">Description<textarea formControlName="description" maxlength="20000" rows="7"></textarea></label>
+            @if (canAssign()) { <label>Assignee<select formControlName="assigneeUserId"><option value="">Unassigned</option>@for(member of members();track member.userId){<option [value]="member.userId">{{member.fullName}} · {{member.email}}</option>}</select></label> }
+            <label>Parent ticket<select formControlName="parentTicketId"><option value="">No parent</option>@for(item of parentTickets();track item.id){<option [value]="item.id">{{item.ticketKey}} · {{item.title}}</option>}</select></label>
+            <label>Story points<input type="number" min="0" formControlName="storyPoints"></label>
+            <label>Due date<input type="date" formControlName="dueDate"></label>
+            <label class="wide">Labels<input formControlName="labels" placeholder="Separate labels with commas"></label>
+          </div>
+          <div class="actions"><a class="secondary" [routerLink]="['/tickets',ticketId]">Cancel</a><button class="primary" type="submit" [disabled]="form.invalid || saving()">{{saving()?'Saving...':'Save changes'}}</button></div>
+        </form>
+      }
+    </section>

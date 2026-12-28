@@ -1,0 +1,26 @@
+
+    <section class="page platform-page">
+      <header class="page-header"><div><nav class="breadcrumb" aria-label="Breadcrumb">Platform / Create Organization</nav><h1>Create Organization</h1><p>Set up the organization and its initial administrator account.</p></div></header>
+      @if (error()) { <div class="error-state" role="alert">{{error()}}</div> }
+
+      @if (canCreate()) {
+        <form class="data-panel create-panel" [formGroup]="form" (ngSubmit)="submit()">
+          <fieldset class="form-section">
+            <legend><span class="section-icon" aria-hidden="true">◫</span><span><strong>Organization Details</strong><small>Basic information for the new organization</small></span></legend>
+            <div class="fields">
+              <label><span class="label-text">Organization name</span><span class="required" aria-hidden="true">*</span><input formControlName="organizationName" maxlength="120" placeholder="Organization name" autocomplete="organization" [attr.aria-invalid]="form.controls.organizationName.touched && form.controls.organizationName.invalid">@if (form.controls.organizationName.touched && form.controls.organizationName.invalid) { <small class="field-error" role="alert">Enter an organization name with at least 2 characters.</small> }</label>
+              <label><span class="label-text">Primary domain</span><span class="required" aria-hidden="true">*</span><input formControlName="primaryDomain" maxlength="100" placeholder="company.com" [attr.aria-invalid]="form.controls.primaryDomain.touched && form.controls.primaryDomain.invalid">@if (form.controls.primaryDomain.touched && form.controls.primaryDomain.hasError('required')) { <small class="field-error" role="alert">Enter the primary domain.</small> }</label>
+              <label class="wide"><span class="label-text">Description</span><span class="optional">Optional</span><textarea formControlName="description" maxlength="500" rows="3" placeholder="Optional description"></textarea></label>
+            </div>
+          </fieldset>
+          <fieldset class="form-section">
+            <legend><span class="section-icon" aria-hidden="true">♙</span><span><strong>Initial Organization Admin Details</strong><small>The initial administrator account for this organization</small></span></legend>
+            <div class="fields">
+              <label><span class="label-text">Initial Organization Admin name</span><span class="required" aria-hidden="true">*</span><input formControlName="adminFullName" maxlength="100" placeholder="Full name" autocomplete="name" [attr.aria-invalid]="form.controls.adminFullName.touched && form.controls.adminFullName.invalid">@if (form.controls.adminFullName.touched && form.controls.adminFullName.invalid) { <small class="field-error" role="alert">Enter a full name with at least 2 characters.</small> }</label>
+              <label><span class="label-text">Initial Organization Admin email</span><span class="required" aria-hidden="true">*</span><input type="email" formControlName="adminEmail" placeholder="admin@company.com" autocomplete="email" [attr.aria-invalid]="form.controls.adminEmail.touched && form.controls.adminEmail.invalid">@if (form.controls.adminEmail.touched && form.controls.adminEmail.invalid) { <small class="field-error" role="alert">Enter a valid email address.</small> }</label>
+            </div>
+          </fieldset>
+          <div class="actions"><button type="button" class="secondary" [disabled]="submitting()" (click)="cancel()">Cancel</button><button class="primary-action" type="submit" [disabled]="form.invalid||submitting()">@if(submitting()){<span class="button-spinner" aria-hidden="true"></span>}{{submitting()?'Creating...':'Create Organization'}}</button></div>
+        </form>
+      }
+    </section>

@@ -1,0 +1,19 @@
+
+    <section class="page">
+      <header><div><nav>Organization / Access control</nav><h1>Roles & permissions</h1></div></header>
+      @if (loading()) { <p class="muted">Loading role catalogue...</p> }
+      @if (error()) { <div class="notice error" role="alert">{{ error() }}</div> }
+      @if (notice()) { <div class="notice success" role="status">{{ notice() }}</div> }
+      <div class="layout">
+        <aside class="role-list"><h2>{{supportScope() ? 'IT Support roles' : 'Organization roles'}}</h2>@for(role of matrix()?.roles || [];track role.roleCode){<button type="button" [class.active]="selectedRoleCode()===role.roleCode" (click)="selectRole(role)"><strong>{{role.roleName}}</strong><small>{{role.roleCode}}</small></button>}</aside>
+        <section class="role-detail">
+          @if (selectedRole(); as role) {
+            <div class="role-heading"><div><div class="eyebrow">{{role.systemDefault ? 'System role' : 'Organization role'}}</div><h2>{{role.roleName}}</h2><p>{{role.description}}</p></div><span>{{selectedPermissions().size}} permissions</span></div>
+            @if(role.roleCode==='ORG_ADMIN'){<div class="notice info">The backend does not allow restricting the Organization Admin role.</div>}
+            @for(group of permissionGroups();track group.name){<section class="permission-group"><h3>{{group.name}}</h3>@for(permission of group.permissions;track permission.code){<label class="permission-row"><input type="checkbox" [checked]="selectedPermissions().has(permission.code)" [disabled]="role.roleCode==='ORG_ADMIN' || !permissions.hasOrganizationPermission('ORG_MANAGE_ROLES') || saving()" (change)="togglePermission(permission.code,$any($event.target).checked)"><span><strong>{{permission.name}}</strong><small>{{permission.code}} · {{permission.description}}</small></span></label>}</section>}
+            @if(role.roleCode!=='ORG_ADMIN' && permissions.hasOrganizationPermission('ORG_MANAGE_ROLES')){<div class="actions"><button class="primary" type="button" [disabled]="saving()" (click)="savePermissions()">{{saving()?'Saving...':'Save permissions'}}</button></div>}
+          } @else { <p class="muted">No organization roles are available.</p> }
+        </section>
+      </div>
+      @if (permissions.effective(); as access) { <section class="effective"><div><div class="eyebrow">Current account</div><h2>{{access.fullName}}</h2><p>{{access.organizationRole || 'No organization role'}} · {{access.organizationPermissions.length}} organization permissions</p></div><div class="effective-codes">@for(code of access.organizationPermissions;track code){<span>{{code}}</span>}@empty{<span>No organization permissions</span>}</div></section> }
+    </section>

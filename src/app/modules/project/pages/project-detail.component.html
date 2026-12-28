@@ -1,0 +1,49 @@
+
+    <section class="project-page">
+      <header><nav><a routerLink="/projects">Projects</a> / {{project()?.projectKey || 'Project'}}</nav><h1>{{project()?.name || 'Project'}}</h1><div class="project-header-actions">@if(permission.projectSettingsAllowed(projectId)){<a class="settings" [routerLink]="['/projects',projectId,'settings']">Project settings</a>}</div></header>
+      <nav class="tabs" aria-label="Project navigation"><a [class.active]="tab()==='Overview'" [routerLink]="['/projects',projectId]">Overview</a>@if (canViewTickets()) { <a [class.active]="tab()==='Board'" [routerLink]="['/projects',projectId,'board']">Board</a><a [class.active]="tab()==='Tickets'" [routerLink]="['/projects',projectId,'tickets']">Tickets</a> }@if(canManageMembers()){<a [class.active]="tab()==='Members'" [routerLink]="['/projects',projectId,'members']">Members</a>}</nav>
+      @if (loading()) { <p class="muted">Loading project...</p> }
+      @if(error()){<div class="error" role="alert">{{error()}}</div>}
+      @if(notice()){<div class="success" role="status">{{notice()}}</div>}
+      @if(tab()==='Overview' && project(); as current){
+        <div class="overview"><section class="panel"><div class="panel-heading"><h2>Project overview</h2><span class="status">{{current.status}}</span></div><p>{{current.description||'No description'}}</p><dl><div><dt>Project key</dt><dd>{{current.projectKey}}</dd></div><div><dt>Project lead</dt><dd>{{current.leadFullName}}</dd></div><div><dt>Template</dt><dd>{{current.templateName||'No template'}}</dd></div><div><dt>Dates</dt><dd>{{current.startDate||'—'}} to {{current.targetEndDate||'—'}}</dd></div></dl></section>
+          @if (canViewTickets()) { <section class="panel"><h2>Ticket progress</h2><div class="progress" role="progressbar" aria-label="Tickets completed" [attr.aria-valuenow]="completion()"><span [style.width.%]="completion()"></span></div><strong>{{completion()}}% complete</strong><div class="metrics"><span>{{current.ticketMetrics.totalTickets}} total</span><span>{{current.ticketMetrics.openTickets}} open</span><span>{{current.ticketMetrics.inProgressTickets}} in progress</span></div></section> }</div>
+      }
+      @if (tab() === 'Overview' && canViewTickets()) {
+        <section class="panel analytics"><h2>Project analytics</h2>
+          <form class="ticket-toolbar" (ngSubmit)="loadAnalytics()">
+            <label>From <input type="date" name="analyticsFrom" [(ngModel)]="analyticsFrom"></label>
+            <label>Through <input type="date" name="analyticsTo" [(ngModel)]="analyticsTo"></label>
+            <button class="primary" type="submit" [disabled]="analyticsLoading()">Apply dates</button>
+          </form>
+          @if (analyticsLoading()) { <p role="status">Loading project analytics…</p> }
+          @else if (analyticsError()) { <p role="alert">{{ analyticsError() }}</p> }
+          @else if (analytics(); as stats) {
+            <div class="metrics"><span>{{ stats.metrics.overdueTickets }} overdue</span><span>{{ stats.metrics.unassignedTickets }} unassigned</span>
+              <span>{{ stats.metrics.completedStoryPoints }} of {{ stats.metrics.totalStoryPoints }} story points completed</span></div>
+            <dl><div><dt>Status</dt>@for (entry of stats.ticketsByStatus | keyvalue; track entry.key) { <dd>{{ statusLabel(entry.key) }} · {{ entry.value }}</dd> }</div>
+              <div><dt>Priority</dt>@for (entry of stats.ticketsByPriority | keyvalue; track entry.key) { <dd>{{ statusLabel(entry.key) }} · {{ entry.value }}</dd> }</div>
+              <div><dt>Ticket type</dt>@for (entry of stats.ticketsByType | keyvalue; track entry.key) { <dd>{{ statusLabel(entry.key) }} · {{ entry.value }}</dd> }</div></dl>
+            <h3>Member workload</h3>
+            @for (member of stats.memberWorkloads; track member.userId) {
+              <p>{{ member.fullName }} · {{ member.openTicketsCount }} open · {{ member.inProgressTicketsCount }} in progress · {{ member.resolvedTicketsCount }} resolved</p>
+            } @empty { <p>No member workload available.</p> }
+            <h3>Recent tickets</h3>
+            @for (ticket of stats.recentTickets; track ticket.id) {
+              <p><a [routerLink]="['/tickets', ticket.id]">{{ ticket.ticketKey }} · {{ ticket.title }}</a></p>
+            } @empty { <p>No recent tickets.</p> }
+          }
+        </section>
+      }
+      @if(tab()==='Board' || tab()==='Tickets'){
+        <div class="ticket-toolbar"><h2>{{tab()==='Board'?'Project board':'Project tickets'}}</h2></div>
+        @if(tab()==='Board'){<div class="board" role="region" aria-label="Project board" tabindex="0">@for(status of boardStatuses;track status){<section class="column" [attr.data-state]="status"><header><h3>{{statusLabel(status)}}</h3><span>{{ticketsFor(status).length}}</span></header>@for(ticket of ticketsFor(status);track ticket.id){<article class="ticket-card"><a [routerLink]="['/tickets',ticket.id]"><strong>{{ticket.ticketKey}}</strong><span>{{ticket.title}}</span><small>{{ticket.priority}} @if(ticket.assignee){ · {{ticket.assignee.fullName}} }</small></a>@if(permission.hasProjectPermission(projectId,'TICKET_CHANGE_STATUS')){<select [value]="ticket.status" (change)="changeBoardStatus(ticket,$event)" aria-label="Change ticket status">@for(nextStatus of boardStatuses;track nextStatus){<option [value]="nextStatus">{{statusLabel(nextStatus)}}</option>}</select>}</article>}@empty{<p class="empty">No tickets</p>}</section>}</div>}
+        @else{<section class="ticket-list"><div class="ticket-filters" role="search" aria-label="Project tickets"><input [value]="ticketSearch()" (input)="ticketSearch.set($any($event.target).value)" (keyup.enter)="loadTickets()" placeholder="Search project tickets" aria-label="Search project tickets"><select aria-label="Filter by status" [value]="ticketStatusFilter()" (change)="ticketStatusFilter.set($any($event.target).value);loadTickets()"><option value="">All statuses</option>@for(status of boardStatuses;track status){<option [value]="status">{{statusLabel(status)}}</option>}</select><select aria-label="Filter by priority" [value]="ticketPriorityFilter()" (change)="ticketPriorityFilter.set($any($event.target).value);loadTickets()"><option value="">All priorities</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select><select aria-label="Filter by type" [value]="ticketTypeFilter()" (change)="ticketTypeFilter.set($any($event.target).value);loadTickets()"><option value="">All types</option><option>EPIC</option><option>STORY</option><option>TASK</option><option>SUBTASK</option><option>BUG</option><option>TECHNICAL_TASK</option></select><select aria-label="Filter by assignee" [value]="ticketAssigneeFilter()" (change)="ticketAssigneeFilter.set($any($event.target).value);loadTickets()"><option value="">All assignees</option>@for(member of members();track member.userId){<option [value]="member.userId">{{member.fullName}}</option>}</select><button type="button" (click)="loadTickets()">Apply</button></div><div class="thead"><span>Ticket</span><span>Type</span><span>Priority</span><span>Status</span><span>Assignee</span><span>Due date</span></div>@for(ticket of tickets();track ticket.id){<a class="ticket-row" [routerLink]="['/tickets',ticket.id]"><div><b>{{ticket.ticketKey}}</b><span>{{ticket.title}}</span></div><span data-label="Type">{{statusLabel(ticket.type)}}</span><span data-label="Priority" class="priority" [attr.data-priority]="ticket.priority">{{statusLabel(ticket.priority)}}</span><span data-label="Status" class="state" [attr.data-state]="ticket.status">{{statusLabel(ticket.status)}}</span><span data-label="Assignee">{{ticket.assignee?.fullName||'Unassigned'}}</span><span data-label="Due date">{{ticket.dueDate||'—'}}</span></a>}@empty{<p class="empty">No accessible tickets in this project.</p>}</section>}
+      }
+      @if(tab()==='Members'){
+        <section class="panel"><div class="panel-heading"><h2>Project members</h2><span>{{members().length}} members</span></div>
+          @if(canAddMembers()){<form class="add-member" (submit)="$event.preventDefault();addMember()"><label>Active organization member<select [value]="newMemberId()" (change)="newMemberId.set($any($event.target).value)"><option value="">Select member</option>@for(user of availableUsers();track user.id){<option [value]="user.id">{{user.fullName}} · {{user.email}}</option>}</select></label><label>Project role<select [value]="newMemberRole()" (change)="newMemberRole.set($any($event.target).value)">@for(role of projectRoles;track role){<option [value]="role">{{roleLabel(role)}}</option>}</select></label><button class="primary" type="submit" [disabled]="!newMemberId() || saving()">Add member</button></form>}
+          <div class="member-list">@for(member of members();track member.userId){<article class="member-row"><div><strong>{{member.fullName}}</strong><small>{{member.email}}</small>@if(organizationRoleLabel(member); as orgRole){<small>Organization role: {{orgRole}}</small>}</div>@if(canAssignRoles()){<select [value]="member.projectRole" (change)="updateMemberRole(member,$event)" [disabled]="saving() || member.projectLead"><option [value]="member.projectRole">Project: {{roleLabel(member.projectRole)}}</option>@for(role of projectRoles;track role){@if(role!==member.projectRole){<option [value]="role">{{roleLabel(role)}}</option>}}</select>}@else{<span>Project: {{roleLabel(member.projectRole)}}</span>}@if(member.projectLead){<span class="lead">Project lead</span>}@if(canManageMembers() && !member.projectLead){<button class="remove" type="button" (click)="removeMember(member)">Remove</button>}</article>}@empty{<p class="empty">No project members loaded.</p>}</div>
+        </section>
+      }
+    </section>

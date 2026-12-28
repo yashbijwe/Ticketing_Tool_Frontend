@@ -1,0 +1,28 @@
+
+    <main class="page">
+      <section class="panel">
+        <a class="brand" routerLink="/login"><img src="/assets/sumpositive-logo-v2-300x58-clean.png" alt="SumPositive, greater value by expertise"></a>
+        @if (mode === 'accept') {
+          <div class="eyebrow">Organization invitation</div>
+          <h1>Accept your invitation</h1>
+          <p>Confirm your name and set a password to finish joining your organization.</p>
+          @if (success()) { <div class="notice success" role="status">{{ success() }}</div> }
+          @if (error()) { <div class="notice error" role="alert">{{ error() }}</div> }
+          <form [formGroup]="form" (ngSubmit)="accept()">
+            <label>Invitation token<input formControlName="token" autocomplete="one-time-code"></label>
+            <label>Full name<input formControlName="fullName" autocomplete="name" maxlength="100"></label>
+            <label>New password <span class="optional">Optional if credentials were emailed to you</span><input type="password" formControlName="password" autocomplete="new-password" minlength="8" maxlength="100"></label>
+            <label>Job title <span class="optional">Optional</span><input formControlName="jobTitle" maxlength="100"></label>
+            <button type="submit" [disabled]="loading() || form.invalid">{{ loading() ? 'Accepting...' : 'Accept invitation' }}</button>
+          </form>
+        } @else {
+          <div class="eyebrow">Organization invitation</div>
+          <h1>Decline invitation</h1>
+          <p>Declining will notify the organization that you will not join this workspace.</p>
+          @if (success()) { <div class="notice success" role="status">{{ success() }}</div> }
+          @if (error()) { <div class="notice error" role="alert">{{ error() }}</div> }
+          <button type="button" (click)="decline()" [disabled]="loading() || !form.controls.token.value">{{ loading() ? 'Declining...' : 'Decline invitation' }}</button>
+        }
+        <a class="back" routerLink="/login">Back to sign in</a>
+      </section>
+    </main>

@@ -1,0 +1,67 @@
+
+    <section class="page">
+      <header><nav>@if(permissions.activeProject(); as active){ {{active.projectName}} / My Work }@else{ Workspace / My Work }</nav><h1>My Work</h1></header>
+      @if (permissions.activeProject(); as active) {
+        @if (!permissions.hasProjectPermission(active.projectId, 'PROJECT_VIEW') && !canViewTickets() && !canCreateTickets()) {
+          <section class="panel">
+            <h2>{{active.projectName}} ({{active.projectKey}})</h2>
+            <p>Your current role has no dashboard or ticket access for this project. Contact your project administrator if you need access.</p>
+          </section>
+        }
+      }
+      @if(error()){<div class="alert">{{error()}}</div>}
+      @if(data(); as work){
+        @if (!inProjectContext() && canViewTickets() && authorizedTickets().length > 0) {
+        <div class="kpis">
+          <article><span>Assigned to me</span><strong>{{work.kpis.totalAssignedOpenTickets}}</strong></article>
+          <article><span>In progress</span><strong>{{work.kpis.inProgressTickets}}</strong></article>
+          <article><span>Due this week</span><strong>{{work.kpis.dueNextSevenDays}}</strong></article>
+          <article><span>Overdue</span><strong class="danger">{{work.kpis.overdueTickets}}</strong></article>
+        </div>
+
+        }
+        <div class="dashboard-grid" [class.support-only]="!inProjectContext()">
+          @if (inProjectContext() && (canViewTickets() || canCreateTickets())) {
+          <section class="tickets-panel panel">
+            <div class="panel-heading">
+              <h2>My Tickets</h2>
+              @if (canCreateTickets()) { <a class="primary-action" routerLink="/tickets/create" [queryParams]="ticketCreateQueryParams()">New Ticket</a> }
+            </div>
+            <div class="filters">
+              @for (option of filters; track option) { <button type="button" [class.selected]="filter()===option" (click)="filter.set(option)">{{option}}</button> }
+            </div>
+            <div class="ticket-table">
+              <div class="thead"><span>Ticket ID</span><span>Title</span><span>Project</span><span>Priority</span><span>Status</span><span>Due date</span></div>
+              @for (ticket of filteredTickets(); track ticket.id) {
+                <a class="tr" [routerLink]="['/tickets',ticket.id]">
+                  <b>{{ticket.ticketKey}}</b><span>{{ticket.title}}</span><span>{{ticket.projectName}}</span>
+                  <span class="priority" [class.high]="ticket.priority==='HIGH'||ticket.priority==='CRITICAL'">{{ticket.priority}}</span>
+                  <span class="status">{{ticket.status}}</span><span>{{ticket.dueDate||'-'}}</span>
+                </a>
+              } @empty { <p class="empty">No assigned tickets</p> }
+            </div>
+          </section>
+
+          }
+          <aside class="right-column">
+            @if (permissions.canSubmitSupport()) {
+            <section class="panel">
+              <div class="panel-heading"><h2>My IT Support Requests</h2><a class="text-action" routerLink="/it-support/create">Raise IT Request</a></div>
+              @for (request of work.openSupportRequests; track request.id) {
+                <a class="support-row" [routerLink]="['/it-support',request.id]"><b>{{request.requestNumber}}</b><div><strong>{{request.subject}}</strong><small>{{request.category}} · {{request.createdAt|date:'mediumDate'}}</small></div><span class="status">{{request.status}}</span></a>
+              } @empty { <p class="empty">No IT Support requests</p> }
+            </section>
+
+            }
+            @if (permissions.hasOrganizationPermission('ORG_VIEW_AUDIT_LOG') && canViewTickets()) {
+            <section class="panel">
+              <h2>Recent Activity</h2>
+              @for (activity of recentActivity(); track activity.id) {
+                <div class="activity-row"><span class="activity-dot"></span><div><strong>{{activity.actorFullName||'System'}} · {{activity.actionType}}</strong><small>{{activity.fieldName ? activity.fieldName + ': ' + (activity.oldValue||'-') + ' → ' + (activity.newValue||'-') : ''}}</small><time>{{activity.createdAt|date:'medium'}}</time></div></div>
+              } @empty { <p class="empty">No recent authorized activity</p> }
+            </section>
+            }
+          </aside>
+        </div>
+      }
+    </section>

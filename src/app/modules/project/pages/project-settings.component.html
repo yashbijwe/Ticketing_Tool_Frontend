@@ -1,0 +1,18 @@
+
+    <section class="page">
+      <header><div><nav><a routerLink="/projects">Projects</a> / <a [routerLink]="['/projects',projectId]">{{project()?.projectKey || 'Project'}}</a> / Settings</nav><h1>Project settings</h1></div>@if(project(); as current){<button class="secondary" type="button" (click)="toggleArchive(current)">{{current.status==='ARCHIVED'?'Restore project':'Archive project'}}</button>}</header>
+      @if (error()) { <div class="notice error" role="alert">{{ error() }}</div> }
+      @if (notice()) { <div class="notice success" role="status">{{ notice() }}</div> }
+      @if (project(); as current) {
+        <section class="section"><p class="muted">{{current.projectKey}} · {{current.status}}</p><form [formGroup]="form" (ngSubmit)="save()"><div class="fields">
+          <label>Project name<input formControlName="name" maxlength="120"></label>
+          <label>Project key<input [value]="current.projectKey" disabled></label>
+          <label>Department<select formControlName="departmentId"><option value="">No department</option>@for(department of departments();track department.id){<option [value]="department.id">{{department.name}}</option>}</select></label>
+          <label>Project lead<select formControlName="leadUserId"><option value="">Select active lead</option>@for(user of activeUsers();track user.id){<option [value]="user.id">{{user.fullName}} · {{user.email}}</option>}</select></label>
+          <label>Default ticket priority<select formControlName="defaultPriority"><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></label>
+          <label>Start date<input type="date" formControlName="startDate"></label>
+          <label>Target end date<input type="date" formControlName="targetEndDate"></label>
+          <label class="wide">Description<textarea formControlName="description" maxlength="1000" rows="4"></textarea></label>
+        </div>@if(form.hasError('invalidDateRange')){<p class="field-error">Target end date must be on or after the start date.</p>}<div class="actions"><button class="primary" type="submit" [disabled]="form.invalid || saving()">{{saving()?'Saving...':'Save settings'}}</button></div></form></section>
+      }
+    </section>

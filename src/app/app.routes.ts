@@ -1,0 +1,66 @@
+import { Routes } from '@angular/router';
+import { authGuard, projectCreateGuard, projectsGuard, roleManagementGuard, supportRequestGuard, organizationPermissionGuard, platformAdminGuard, platformPermissionGuard, projectPermissionGuard, supportAccessGuard, temporaryPasswordGuard, ticketCreateGuard, ticketPermissionGuard, ticketWorkspaceGuard } from './core/guards/auth.guard';
+
+export const routes: Routes = [
+  { path: 'login', loadComponent: () => import('./modules/auth/pages/login.component').then(m => m.LoginComponent) },
+  { path: 'reset-temporary-password', canActivate: [temporaryPasswordGuard], loadComponent: () => import('./modules/auth/pages/reset-temporary-password.component').then(m => m.ResetTemporaryPasswordComponent) },
+  { path: 'forgot-password', loadComponent: () => import('./modules/auth/pages/password.component').then(m => m.PasswordComponent), data: { mode: 'forgot' } },
+  { path: 'reset-password', loadComponent: () => import('./modules/auth/pages/password.component').then(m => m.PasswordComponent), data: { mode: 'reset' } },
+  { path: 'invitations/accept', loadComponent: () => import('./modules/auth/pages/invitation.component').then(m => m.InvitationComponent), data: { mode: 'accept' } },
+  { path: 'invitations/decline', loadComponent: () => import('./modules/auth/pages/invitation.component').then(m => m.InvitationComponent), data: { mode: 'decline' } },
+  {
+    path: '', loadComponent: () => import('./layouts/main-layout/main-layout.component').then(m => m.MainLayoutComponent), canActivate: [authGuard],
+    children: [
+      { path: 'change-password', loadComponent: () => import('./modules/auth/pages/password.component').then(m => m.PasswordComponent), data: { mode: 'change' } },
+      { path: 'my-work', loadComponent: () => import('./modules/dashboard/pages/dashboard.component').then(m => m.DashboardComponent) },
+      { path: 'projects', canActivate: [projectsGuard], loadComponent: () => import('./modules/project/pages/projects-list.component').then(m => m.ProjectsListComponent) },
+      { path: 'projects/create', canActivate: [projectCreateGuard], loadComponent: () => import('./modules/project/pages/project-create.component').then(m => m.ProjectCreateComponent) },
+      { path: 'projects/:projectId', canActivate: [projectPermissionGuard('PROJECT_VIEW')], loadComponent: () => import('./modules/project/pages/project-detail.component').then(m => m.ProjectDetailComponent) },
+      { path: 'projects/:projectId/settings', canActivate: [projectPermissionGuard('PROJECT_EDIT_SETTINGS')], loadComponent: () => import('./modules/project/pages/project-settings.component').then(m => m.ProjectSettingsComponent) },
+      { path: 'projects/:projectId/members', canActivate: [projectPermissionGuard('PROJECT_MANAGE_MEMBERS')], loadComponent: () => import('./modules/project/pages/project-detail.component').then(m => m.ProjectDetailComponent), data: { tab: 'Members' } },
+      { path: 'projects/:projectId/board', canActivate: [projectPermissionGuard('PROJECT_VIEW', 'TICKET_VIEW')], loadComponent: () => import('./modules/project/pages/project-detail.component').then(m => m.ProjectDetailComponent), data: { tab: 'Board' } },
+      { path: 'projects/:projectId/tickets', canActivate: [projectPermissionGuard('PROJECT_VIEW', 'TICKET_VIEW')], loadComponent: () => import('./modules/project/pages/project-detail.component').then(m => m.ProjectDetailComponent), data: { tab: 'Tickets' } },
+      { path: 'tickets', canActivate: [ticketWorkspaceGuard], loadComponent: () => import('./shared/components/workspace-list.component').then(m => m.WorkspaceListComponent), data: { title: 'Tickets' } },
+      { path: 'tickets/create', canActivate: [ticketCreateGuard], runGuardsAndResolvers: 'paramsOrQueryParamsChange', loadComponent: () => import('./modules/ticket/pages/ticket-create.component').then(m => m.TicketCreateComponent) },
+      { path: 'tickets/:ticketId/edit', canActivate: [ticketPermissionGuard('TICKET_EDIT')], loadComponent: () => import('./modules/ticket/pages/ticket-edit.component').then(m => m.TicketEditComponent) },
+      { path: 'tickets/:ticketId', canActivate: [ticketPermissionGuard('TICKET_VIEW')], loadComponent: () => import('./modules/ticket/pages/ticket-detail.component').then(m => m.TicketDetailComponent) },
+      { path: 'it-support', pathMatch: 'full', redirectTo: 'it-support/mine' },
+      { path: 'it-support/all', pathMatch: 'full', redirectTo: 'it-support/mine' },
+      ...['mine', 'assigned', 'escalations', 'dashboard'].map(supportView => ({
+        path: 'it-support/' + supportView, canActivate: [supportAccessGuard],
+        loadComponent: () => import('./shared/components/workspace-list.component').then(m => m.WorkspaceListComponent),
+        data: { title: 'IT Support', supportView },
+      })),
+      ...['agents', 'categories', 'reports'].map(supportView => ({
+        path: 'it-support/' + supportView, canActivate: [supportAccessGuard],
+        loadComponent: () => import('./modules/support/pages/support-management.component').then(m => m.SupportManagementComponent),
+        data: { supportView },
+      })),
+      { path: 'it-support/create', canActivate: [supportAccessGuard], data: { supportView: 'create' }, loadComponent: () => import('./modules/support/pages/support-create.component').then(m => m.SupportCreateComponent) },
+      { path: 'it-support/:requestId', canActivate: [supportRequestGuard], loadComponent: () => import('./modules/support/pages/support-detail.component').then(m => m.SupportDetailComponent) },
+      { path: 'departments', canActivate: [organizationPermissionGuard('ORG_MANAGE_TEAMS')], loadComponent: () => import('./modules/organization/pages/departments.component').then(m => m.DepartmentsComponent) },
+      { path: 'departments/:departmentId', canActivate: [organizationPermissionGuard('ORG_MANAGE_TEAMS')], loadComponent: () => import('./modules/organization/pages/departments.component').then(m => m.DepartmentsComponent) },
+      { path: 'teams', canActivate: [organizationPermissionGuard('ORG_MANAGE_TEAMS')], loadComponent: () => import('./modules/organization/pages/teams.component').then(m => m.TeamsComponent) },
+      { path: 'teams/:teamId', canActivate: [organizationPermissionGuard('ORG_MANAGE_TEAMS')], loadComponent: () => import('./modules/organization/pages/teams.component').then(m => m.TeamsComponent) },
+      { path: 'users', canActivate: [organizationPermissionGuard('ORG_MANAGE_USERS', 'ORG_MANAGE_ROLES')], loadComponent: () => import('./modules/user/pages/users.component').then(m => m.UsersComponent) },
+      { path: 'users/:userId', canActivate: [organizationPermissionGuard('ORG_MANAGE_USERS', 'ORG_MANAGE_ROLES')], loadComponent: () => import('./modules/user/pages/users.component').then(m => m.UsersComponent) },
+      { path: 'roles', canActivate: [roleManagementGuard], loadComponent: () => import('./modules/role/pages/roles.component').then(m => m.RolesComponent) },
+      { path: 'activity', canActivate: [organizationPermissionGuard('ORG_VIEW_AUDIT_LOG')], loadComponent: () => import('./modules/audit/pages/audit.component').then(m => m.AuditComponent) },
+      { path: 'activity/:auditLogId', canActivate: [organizationPermissionGuard('ORG_VIEW_AUDIT_LOG')], loadComponent: () => import('./modules/audit/pages/audit.component').then(m => m.AuditComponent) },
+      { path: 'organization', canActivate: [organizationPermissionGuard('ORG_EDIT_SETTINGS')], loadComponent: () => import('./modules/organization/pages/organization-profile.component').then(m => m.OrganizationProfileComponent) },
+      { path: 'profile', loadComponent: () => import('./modules/account/pages/profile.component').then(m => m.ProfileComponent) },
+      { path: 'access-denied', loadComponent: () => import('./shared/pages/access-denied.component').then(m => m.AccessDeniedComponent) },
+      { path: 'platform/dashboard', canActivate: [platformPermissionGuard('PLATFORM_VIEW_AUDIT')], loadComponent: () => import('./modules/platform/pages/platform-dashboard.component').then(m => m.PlatformDashboardComponent) },
+      { path: 'platform/organizations', pathMatch: 'full', redirectTo: 'platform/dashboard' },
+      { path: 'platform/organizations/create', pathMatch: 'full', redirectTo: 'platform/create-organization' },
+      { path: 'platform/create-organization', canActivate: [platformPermissionGuard('PLATFORM_ONBOARD_ORG')], loadComponent: () => import('./modules/platform/pages/platform-organizations.component').then(m => m.PlatformOrganizationsComponent) },
+      { path: 'platform/templates/:templateCode', canActivate: [platformAdminGuard], loadComponent: () => import('./modules/platform/pages/platform-templates.component').then(m => m.PlatformTemplatesComponent) },
+      { path: 'platform/templates', canActivate: [platformAdminGuard], loadComponent: () => import('./modules/platform/pages/platform-templates.component').then(m => m.PlatformTemplatesComponent) },
+      { path: 'platform/defaults', canActivate: [platformPermissionGuard('PLATFORM_MANAGE_DEFAULTS')], loadComponent: () => import('./modules/platform/pages/platform-defaults.component').then(m => m.PlatformDefaultsComponent) },
+      { path: 'platform/audit', canActivate: [platformPermissionGuard('PLATFORM_VIEW_AUDIT')], loadComponent: () => import('./modules/platform/pages/platform-audit.component').then(m => m.PlatformAuditComponent) },
+      { path: '', pathMatch: 'full', redirectTo: 'my-work' }
+    ]
+  },
+  { path: 'not-found', loadComponent: () => import('./shared/pages/placeholder.component').then(m => m.PlaceholderComponent), data: { title: 'Page not found' } },
+  { path: '**', redirectTo: 'not-found' }
+];

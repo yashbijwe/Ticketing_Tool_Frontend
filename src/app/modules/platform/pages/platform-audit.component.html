@@ -1,0 +1,18 @@
+
+    <section class="page platform-page">
+      <header class="page-header"><div><nav class="breadcrumb" aria-label="Breadcrumb">Platform / Activity &amp; audit</nav><h1>Organization activity and audit</h1></div></header>
+      @if(loading()){<p class="loading-state" role="status">Loading platform activity...</p>}
+      @if(error()){<div class="error-state" role="alert">{{error()}}</div>}
+      @if(summary(); as data){
+        <section class="metric-grid" aria-label="Platform metrics"><article class="metric-card"><span>Organizations</span><strong>{{data.totalOrganizations}}</strong></article><article class="metric-card"><span>Active</span><strong>{{data.activeOrganizations}}</strong></article><article class="metric-card"><span>Platform users</span><strong>{{data.totalPlatformUsers}}</strong></article><article class="metric-card"><span>Active templates</span><strong>{{data.activeTemplatesCount}}</strong></article></section>
+        <section class="data-panel">
+          <div class="section-heading"><h2>Recent organization activity</h2></div>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Recent organization activity"><table class="platform-table">
+            <thead><tr><th scope="col">When</th><th scope="col">Organization</th><th scope="col">Domain</th><th scope="col">Action</th><th scope="col">Actor</th></tr></thead>
+            <tbody>@for(item of data.recentOnboardings; track item.organizationId){<tr>
+              <td data-label="When"><time>{{item.onboardedAt|date:'medium'}}</time></td><td data-label="Organization"><strong class="organization-name">{{item.organizationName}}</strong></td><td data-label="Domain">{{item.primaryDomain}}</td><td data-label="Action">Organization onboarded</td><td data-label="Actor">{{item.onboardedBy}}</td>
+            </tr>}@empty{<tr><td class="empty-cell" colspan="5"><p class="empty-state">No authorized platform activity is available.</p></td></tr>}</tbody>
+          </table></div>
+        </section>
+      }
+    </section>

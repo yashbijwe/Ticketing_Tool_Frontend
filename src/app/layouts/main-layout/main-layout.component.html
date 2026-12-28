@@ -1,0 +1,82 @@
+
+    <div class="shell">
+      <aside id="workspace-navigation" class="sidebar" [class.open]="sidebarOpen()">
+        <a class="brand" [routerLink]="isPlatformAdmin()?'/platform/dashboard':'/my-work'"><img class="brand-lockup" src="/assets/sumpositive-wordmark-v2-300x58.png" alt="SumPositive, greater value by expertise"><img class="brand-mark" src="/assets/sumpositive-logo-v2-300x58-clean.png" alt=""></a>
+        <nav aria-label="Main navigation" (click)="sidebarOpen.set(false)">
+          @if (isPlatformAdmin()) {
+            <b>Platform administration</b>
+            @if (permissions.hasPlatformPermission('PLATFORM_VIEW_AUDIT')) { <a routerLink="/platform/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>Dashboard</a> }
+            @if (permissions.hasPlatformPermission('PLATFORM_ONBOARD_ORG')) { <a routerLink="/platform/create-organization" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create Organization</a> }
+            <a routerLink="/platform/templates" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>Templates</a>
+            @if (permissions.hasPlatformPermission('PLATFORM_VIEW_AUDIT')) { <a routerLink="/platform/audit" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Activity &amp; Audit</a> }
+          } @else {
+            <b>Workspace</b>
+            <a routerLink="/my-work" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>My Work</a>
+            @if (permissions.canShowProjectsNavigation()) { <a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg>Projects</a> }
+            @if (permissions.activeProject(); as active) {
+              <b class="active-project-nav-title">{{active.projectKey}} workspace</b>
+              @if (permissions.hasProjectPermission(active.projectId, 'PROJECT_VIEW') && permissions.hasProjectPermission(active.projectId, 'TICKET_VIEW')) { <a [routerLink]="['/projects',active.projectId,'tickets']" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>Project Tickets</a> }
+              @if (permissions.hasProjectPermission(active.projectId, 'PROJECT_EDIT_SETTINGS')) { <a [routerLink]="['/projects',active.projectId,'settings']" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.7Z"/></svg>Project settings</a> }
+            }
+            @if (permissions.canShowTicketsNavigation()) { <a routerLink="/tickets" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM12 8v2M12 14v2"/></svg>Tickets</a> }
+            @if (permissions.supportLinks().length) {
+              <b>IT Support</b>
+              @for (link of permissions.supportLinks(); track link.path) {
+                <a [routerLink]="['/it-support', link.path]" routerLinkActive="active" ariaCurrentWhenActive="page">
+                  <svg class="nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path [attr.d]="supportIcons[link.path]"/>
+                  </svg>{{link.label}}
+                </a>
+              }
+            }
+          }
+          @if (!isPlatformAdmin() && permissions.hasAdministrationAccess()) {
+            <b>Administration</b>
+            @if (permissions.hasOrganizationPermission('ORG_MANAGE_TEAMS')) { <a routerLink="/departments" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V5l8-2 8 2v15M8 8h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg>Departments</a> }
+            @if (permissions.hasOrganizationPermission('ORG_MANAGE_TEAMS')) { <a routerLink="/teams" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.8M20 21v-2a4 4 0 0 0-3-3.9"/></svg>Teams</a> }
+            @if (permissions.hasOrganizationPermission('ORG_MANAGE_USERS') || permissions.assignableRoles().length) { <a routerLink="/users" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Users</a> }
+            @if (permissions.assignableRoles().length) { <a class="roles-nav-link" routerLink="/roles" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/></svg>Roles & permissions</a> }
+            @if (permissions.canShowActivityAuditNavigation()) { <a routerLink="/activity" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Activity &amp; Audit</a> }
+            @if (permissions.hasOrganizationPermission('ORG_EDIT_SETTINGS')) { <a routerLink="/organization" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg>Organization</a> }
+          }
+        </nav>
+      </aside>
+      @if(sidebarOpen()){<button type="button" class="sidebar-backdrop" aria-label="Close navigation" (click)="sidebarOpen.set(false)"></button>}
+      <section class="workspace">
+        <header class="topbar">
+          <button type="button" class="menu" aria-label="Toggle navigation" aria-controls="workspace-navigation" [attr.aria-expanded]="sidebarOpen()" (click)="sidebarOpen.set(!sidebarOpen())">☰</button>
+          <a class="header-brand" [routerLink]="isPlatformAdmin()?'/platform/dashboard':'/my-work'"><img src="/assets/sumpositive-logo-v2-300x58-clean.png" alt="SumPositive, greater value by expertise"></a>
+          <button type="button" class="profile" aria-label="Account menu" [attr.aria-expanded]="profileOpen()" (click)="profileOpen.set(!profileOpen())"><span class="avatar">{{initials()}}</span><span><strong>{{auth.session()?.fullName}}</strong><small>{{headerRole()}}</small></span></button>
+          @if(profileOpen()){
+            <div class="profile-menu">
+              <div class="profile-identity"><strong>{{auth.session()?.fullName}}</strong><small>{{auth.session()?.email}}</small></div>
+              @if(permissions.activeProject(); as active){<div class="active-project"><span>Active project</span><strong>{{active.projectName}}</strong><small>{{active.projectKey}} · {{roleLabel(active.assignedRoleCode)}}</small></div>}
+              <a routerLink="/profile" (click)="profileOpen.set(false)">My Profile</a>
+              @if(!isPlatformAdmin() && (projectMemberships().length || organizationRole())){
+                <button class="switch-trigger" type="button" [attr.aria-expanded]="switchProjectsOpen()" (click)="switchProjectsOpen.set(!switchProjectsOpen())">Switch Project / Role <span aria-hidden="true">⌄</span></button>
+                @if(switchProjectsOpen()){
+                  <div class="project-options" aria-label="Your project memberships">
+                    @if(organizationRole(); as orgRole){
+                      <button type="button" class="project-option" [class.current]="!permissions.activeProject()" [disabled]="switching()" (click)="switchOrganizationRole()">
+                        <span class="project-icon" aria-hidden="true">▤</span><span class="project-label"><strong>Organization</strong><small>Organization · {{roleLabel(orgRole)}}</small></span>
+                        @if(!permissions.activeProject()){<span class="active-indicator" aria-label="Active organization role">✓</span>}
+                      </button>
+                    }
+                    @for(project of projectMemberships(); track project.projectId){
+                      <button type="button" class="project-option" [class.current]="permissions.activeProject()?.projectId === project.projectId" [disabled]="switching()" (click)="switchProject(project.projectId)">
+                        <span class="project-icon" aria-hidden="true">▦</span><span class="project-label"><strong>{{project.projectName}}</strong><small>{{project.projectKey}} · {{roleLabel(project.projectRole)}}</small></span>
+                        @if(permissions.activeProject()?.projectId === project.projectId){<span class="active-indicator" aria-label="Active project">✓</span>}
+                      </button>
+                    }
+                  </div>
+                }
+              }
+              @if(switchError()){<p class="switch-error" role="alert">{{switchError()}}</p>}
+              <a routerLink="/change-password" (click)="profileOpen.set(false)">Change Password</a>
+              <button type="button" (click)="logout()">Logout</button>
+            </div>
+          }
+        </header>
+        <main><router-outlet /></main>
+      </section>
+    </div>

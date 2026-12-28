@@ -1,0 +1,11 @@
+
+    <section class="page">
+      <header><div><nav>Account / My profile</nav><h1>My profile</h1></div><a class="secondary" routerLink="/change-password">Change password</a></header>
+      @if (loading()) { <p class="muted">Loading profile...</p> }
+      @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+      @if (profile(); as user) {
+        <section class="identity"><div class="avatar">{{ initials(user.fullName) }}</div><div><h2>{{user.fullName}}</h2><p>{{user.email}}</p></div><span class="status">{{user.status}}</span></section>
+        <section class="details"><h2>Account details</h2><dl><div><dt>Organization</dt><dd>{{user.organizationName}}</dd></div><div><dt>Role</dt><dd>{{displayRole(user.orgRole)}}</dd></div><div><dt>Job title</dt><dd>{{user.jobTitle || 'Not set'}}</dd></div><div><dt>Department</dt><dd>{{user.departmentName || 'Not assigned'}}</dd></div><div><dt>Phone</dt><dd>{{user.phoneNumber || 'Not set'}}</dd></div><div><dt>Last sign in</dt><dd>{{user.lastLoginAt ? (user.lastLoginAt|date:'medium') : 'Not available'}}</dd></div></dl></section>
+        <section class="memberships"><div><h2>Team memberships</h2>@for(team of user.teams;track team.teamId){<p>{{team.teamName}} @if(team.teamLead){<small>Team lead</small>}</p>}@empty{<p class="muted">No team memberships.</p>}</div><div><h2>Project memberships</h2>@for(project of user.projects;track project.projectId){<p [class.current-project]="permissions.activeProject()?.projectId === project.projectId"><b>{{project.projectKey}}</b> · {{project.projectName}} @if(permissions.activeProject()?.projectId === project.projectId){<span class="active-label">Active</span>}<small>{{roleLabel(project.projectRole)}}</small></p>}@empty{<p class="muted">No project memberships.</p>}</div></section>
+      }
+    </section>

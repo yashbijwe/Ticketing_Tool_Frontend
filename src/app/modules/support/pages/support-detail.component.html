@@ -1,0 +1,55 @@
+<section class="page">
+  <header><nav><a routerLink="/it-support">IT Support</a> / {{ request()?.requestNumber || 'Request' }}</nav><h1>{{request()?.subject || 'Support request'}}</h1></header>
+  @if (loading()) { <p class="muted">Loading request...</p> }
+  @if (error()) { <div class="notice error" role="alert">{{ error() }}</div> }
+  @if (notice()) { <div class="notice success" role="status">{{ notice() }}</div> }
+  @if (request(); as item) {
+    <div class="layout">
+      <main>
+        <section class="section"><div class="badges"><strong>{{item.requestNumber}}</strong><span>{{item.status.replaceAll('_',' ')}}</span><span>{{item.priority}}</span>@if(item.slaBreached){<span class="breach">SLA breached</span>}</div><p class="description">{{item.description}}</p><div class="details"><div><small>Category</small><strong>{{item.category}}</strong></div><div><small>Requester</small><strong>{{item.requester.fullName}}</strong><span>{{item.requester.email}}</span></div><div><small>Assigned agent</small><strong>{{item.assignedAgent?.fullName || 'Unassigned'}}</strong></div><div><small>Affected department</small><strong>{{item.affectedDepartmentName || 'Not specified'}}</strong></div><div><small>Created</small><strong>{{item.createdAt|date:'medium'}}</strong></div><div><small>SLA due</small><strong>{{item.slaDueAt ? (item.slaDueAt|date:'medium') : 'Not set'}}</strong></div>@if(item.assetTag){<div><small>Asset tag</small><strong>{{item.assetTag}}</strong></div>}</div></section>
+        @if(item.linkedTicket && canViewLinkedTicket(item)){<section class="section"><h2>Linked project ticket</h2><a [routerLink]="['/tickets',item.linkedTicket.id]">{{item.linkedTicket.ticketKey}} · {{item.linkedTicket.title}}</a><span class="muted">{{item.linkedTicket.projectKey}} / {{item.linkedTicket.status}}</span></section>}
+        @if(item.firstRespondedAt || item.resolvedAt || item.closedAt){
+          <section class="section"><h2>Request history</h2>
+            @if(item.firstRespondedAt){<p>First response {{item.firstRespondedAt | date:'medium'}}</p>}
+            @if(item.resolvedAt){<p>Resolved {{item.resolvedAt | date:'medium'}}</p>}
+            @if(item.closedAt){<p>Closed {{item.closedAt | date:'medium'}}</p>}
+          </section>
+        }
+        @if(item.resolutionNotes){<section class="section"><h2>Resolution</h2><p>{{item.resolutionNotes}}</p>@if(item.rootCauseCategory){<small>Root cause: {{item.rootCauseCategory}}</small>}</section>}
+        <section class="section"><h2>Conversation</h2>@for(comment of item.comments;track comment.id){<article class="comment"><div><strong>{{comment.authorFullName}}</strong>@if(comment.internalNote){<span class="internal">Internal note</span>}<time>{{comment.createdAt|date:'medium'}}</time></div><p>{{comment.body}}</p></article>}@empty{<p class="muted">No comments have been recorded.</p>}@if (canComment(item)) {
+          <form [formGroup]="commentForm" (ngSubmit)="postComment()">
+            <label>Comment<textarea formControlName="body" rows="3" maxlength="10000"></textarea></label>
+            @if (canAddInternalNote()) { <label><input type="checkbox" formControlName="internalNote">Internal note</label> }
+            <button type="submit" class="primary" [disabled]="commentForm.invalid || saving()">Post comment</button>
+          </form>
+        }</section>
+        @if (permissions.hasOrganizationPermission('ORG_VIEW_AUDIT_LOG')) {
+        <section class="section"><h2>Activity</h2>
+          @if (activityError()) { <p role="alert">{{ activityError() }}</p> }
+          @else {
+            @for (event of activity(); track event.id) {
+              <article class="comment"><div><strong>{{ event.actor?.fullName || 'System' }}</strong><time>{{ event.createdAt | date:'medium' }}</time></div><p>{{ event.summary }}</p></article>
+            } @empty { <p class="muted">No activity has been recorded.</p> }
+          }
+        </section>
+        }
+      </main>
+      <aside>
+        @if (canUpdateStatus(item)) {
+          <form class="section" [formGroup]="statusForm" (ngSubmit)="updateStatus()">
+            <h2>Update status</h2>
+            <label>Status<select formControlName="status"><option value="">Select a status</option>
+              @for (status of editableStatuses; track status) { <option [value]="status">{{ status.replaceAll('_', ' ') }}</option> }
+            </select></label>
+            <label>Note<textarea formControlName="note" rows="2" maxlength="2000"></textarea></label>
+            <button type="submit" class="primary" [disabled]="statusForm.invalid || saving()">Update status</button>
+          </form>
+        }
+        @if(canAssign()){<form class="section" [formGroup]="assignForm" (ngSubmit)="assign()"><h2>Assignment</h2><label>Support agent<select formControlName="agentUserId">@if(permissions.isSupportAdmin()){<option value="">Unassigned</option>}@for(agent of agents();track agent.id){<option [value]="agent.id">{{agent.fullName}} · {{agent.email}}</option>}</select></label><button class="primary" type="submit" [disabled]="saving()">{{saving()?'Saving...':'Save assignment'}}</button></form>}
+        @if(canResolve() && item.status!=='CLOSED' && item.status!=='RESOLVED'){<form class="section" [formGroup]="resolveForm" (ngSubmit)="resolve()"><h2>Resolve request</h2><label>Resolution notes<textarea formControlName="resolutionNotes" maxlength="10000" rows="4"></textarea></label><label>Root cause category<input formControlName="rootCauseCategory" maxlength="120"></label><button class="primary" type="submit" [disabled]="resolveForm.invalid || saving()">Record resolution</button></form>}
+        @if(canClose(item)){<section class="section"><h2>Close request</h2><button class="secondary" type="button" [disabled]="saving()" (click)="close()">Close resolved request</button></section>}
+        @if(canEscalate() && item.status!=='CLOSED'){<form class="section" [formGroup]="escalateForm" (ngSubmit)="escalate()"><h2>Escalate to project</h2><label>Target project<select formControlName="targetProjectId"><option value="">Select accessible project</option>@for(project of projects();track project.id){<option [value]="project.id">{{project.projectKey}} · {{project.name}}</option>}</select></label><button class="secondary" type="submit" [disabled]="escalateForm.invalid || saving()">Create linked ticket</button></form>}
+      </aside>
+    </div>
+  }
+</section>

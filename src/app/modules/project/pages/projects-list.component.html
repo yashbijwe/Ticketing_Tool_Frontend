@@ -1,0 +1,98 @@
+
+    <section class="projects-page">
+      <header class="page-header">
+        <div>
+          <nav class="breadcrumb">Workspace / Projects</nav>
+          <h1>Projects</h1>
+          <p>All projects you are a member of.</p>
+        </div>
+        @if (permissions.canCreateProject()) {
+          <a class="primary-action" routerLink="/projects/create"><span aria-hidden="true">+</span> New project</a>
+        }
+      </header>
+
+      <div class="toolbar">
+        <label class="search-field">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg>
+          <input [(ngModel)]="search" (keyup.enter)="applyFilters()" placeholder="Search projects" aria-label="Search projects">
+        </label>
+        <select [(ngModel)]="statusFilter" (change)="applyFilters()" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          @for (status of statuses; track status) { <option [value]="status">{{ statusLabel(status) }}</option> }
+        </select>
+        <select [(ngModel)]="leadFilter" (change)="applyFilters()" aria-label="Filter by lead">
+          <option value="">Any</option>
+          @for (lead of availableLeads(); track lead) { <option [value]="lead">{{ lead }}</option> }
+        </select>
+        <div class="view-switch" aria-label="View mode">
+          <button type="button" [class.active]="view() === 'grid'" (click)="view.set('grid')" aria-label="Grid view">▦</button>
+          <button type="button" [class.active]="view() === 'table'" (click)="view.set('table')" aria-label="Table view">☷</button>
+        </div>
+      </div>
+
+      @if (error()) { <div class="notice error" role="alert">{{ error() }}</div> }
+      @if (loading()) { <div class="loading" role="status">Loading projects...</div> }
+
+      @if (!loading()) {
+        @if (view() === 'grid') {
+          <div class="project-grid">
+            @for (project of visibleProjects(); track project.id) {
+              <article class="project-card">
+                <div class="card-header">
+                  <div class="project-mark">{{ project.projectKey.slice(0, 2) }}</div>
+                  <div class="card-title">
+                    <a [routerLink]="projectLink(project)" (click)="openProject(project,$event)">{{ project.name }}</a>
+                    <span>{{ project.projectKey }}</span>
+                  </div>
+                  @if (projectMenuAllowed(project)) {
+                    <div class="action-menu">
+                      <button type="button" [attr.aria-expanded]="openMenu() === project.id" (click)="openMenu.set(openMenu() === project.id ? '' : project.id)" aria-label="Project actions">•••</button>
+                      @if (openMenu() === project.id) {
+                        <div class="menu-panel">
+                          @if (permissions.hasProjectPermission(project.id, 'PROJECT_VIEW')) { <a [routerLink]="['/projects', project.id]" (click)="openProject(project,$event)">View project</a> }
+                          @if (permissions.hasProjectPermission(project.id, 'PROJECT_EDIT_SETTINGS')) { <a [routerLink]="['/projects', project.id, 'settings']" (click)="openProject(project,$event,'settings')">Edit project</a> }
+                          @if (permissions.hasProjectPermission(project.id, 'PROJECT_MANAGE_MEMBERS')) { <a [routerLink]="['/projects', project.id, 'members']" (click)="openProject(project,$event,'members')">Manage members</a> }
+                          @if (permissions.projectSettingsAllowed(project.id)) { <a [routerLink]="['/projects', project.id, 'settings']" (click)="openProject(project,$event,'settings')">Project settings</a> }
+                          @if (permissions.projectSettingsAllowed(project.id) && project.status !== 'ARCHIVED') { <button type="button" (click)="archive(project)">Archive project</button> }
+                          @if (permissions.projectSettingsAllowed(project.id) && project.status === 'ARCHIVED') { <button type="button" (click)="restore(project)">Restore project</button> }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+                <div class="project-status" [class.completed]="project.status === 'COMPLETED'" [class.on-hold]="project.status === 'ON_HOLD'" [class.planning]="project.status === 'PLANNING'">{{ statusLabel(project.status) }}</div>
+                <p class="project-lead">Lead: {{ project.leadFullName }}</p>
+                <div class="progress"><span [style.width.%]="projectProgress(project)"></span></div>
+                <div class="card-footer"><span>{{ projectProgress(project) }}% complete</span><span>{{ project.openTicketsCount }} open tickets</span></div>
+                <div class="members-row"><span>{{ project.membersCount }} members</span></div>
+              </article>
+            } @empty { <div class="empty">No projects match these filters.</div> }
+          </div>
+        } @else {
+          <div class="project-table">
+            <div class="thead"><span>Project</span><span>Lead</span><span>Status</span><span>Members</span><span>Tickets</span><span>Progress</span><span></span></div>
+            @for (project of visibleProjects(); track project.id) {
+              <div class="tr">
+                <a [routerLink]="projectLink(project)" (click)="openProject(project,$event)"><strong>{{ project.name }}</strong><small>{{ project.projectKey }}</small></a>
+                <span>{{ project.leadFullName }}</span>
+                <span class="status">{{ statusLabel(project.status) }}</span>
+                <span>{{ project.membersCount }}</span>
+                <span>{{ project.totalTicketsCount }}</span>
+                <span>{{ projectProgress(project) }}%</span>
+                <div class="row-actions">
+                  @if (permissions.projectSettingsAllowed(project.id)) { <a [routerLink]="['/projects', project.id, 'settings']" (click)="openProject(project,$event,'settings')">Settings</a> }
+                  @if (permissions.projectSettingsAllowed(project.id) && project.status !== 'ARCHIVED') { <button type="button" (click)="archive(project)">Archive</button> }
+                  @if (permissions.projectSettingsAllowed(project.id) && project.status === 'ARCHIVED') { <button type="button" (click)="restore(project)">Restore</button> }
+                </div>
+              </div>
+            } @empty { <div class="empty">No projects match these filters.</div> }
+          </div>
+        }
+      }
+
+      <footer class="pagination">
+        <span>{{ totalElements() }} projects</span>
+        <div><button type="button" [disabled]="page() === 0 || loading()" (click)="changePage(-1)">Previous</button><span>Page {{ page() + 1 }} of {{ totalPages() }}</span><button type="button" [disabled]="page() + 1 >= totalPages() || loading()" (click)="changePage(1)">Next</button></div>
+      </footer>
+    </section>
+  

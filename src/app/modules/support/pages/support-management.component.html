@@ -1,0 +1,104 @@
+@if (heading) {
+  @if (view === 'categories') {
+    <header class="categories-heading">
+      <nav>IT Support</nav>
+      <h1>Categories</h1>
+      <p>View IT support requests grouped by category.</p>
+    </header>
+  } @else if (view !== 'agents') { <nav>IT Support</nav><h1>{{ heading }}</h1> }
+  @if (error()) { <p role="alert">{{error()}}</p> }
+  @if (loading()) { <p role="status">Loading…</p> }
+  @if (view === 'agents') {
+    <section class="management-card agent-management">
+      <header class="agent-heading">
+        <div><h2>Manage Agents</h2><p>Manage IT Support agents and their workloads</p></div>
+        <span class="admin-badge">IT Support Admin</span>
+      </header>
+      @if (agentSummary(); as summary) {
+        <div class="agent-summary">
+          <article><span class="summary-icon">♙</span><small>Total Agents</small><strong>{{summary.totalAgents}}</strong></article>
+          <article class="active"><span class="summary-icon">✓</span><small>Active Agents</small><strong>{{summary.activeAgents}}</strong></article>
+          <article class="pending"><span class="summary-icon">◷</span><small>Pending Requests</small><strong>{{summary.pendingRequests}}</strong></article>
+          <article class="resolved"><span class="summary-icon">✓</span><small>Resolved Requests</small><strong>{{summary.resolvedRequests}}</strong></article>
+        </div>
+      } @else if (agentSummaryLoading()) {
+        <p class="helper" role="status">Loading agent summary…</p>
+      }
+      <div class="agent-list-heading">
+        <div><h3>{{adding ? 'Available organization members' : 'Support Agents'}}</h3><p>{{adding ? 'Choose an active member to add to your support team.' : 'View and manage your IT Support team.'}}</p></div>
+        @if (canManage()) {
+          <button class="action-button" (click)="showMembers()" [disabled]="loading()">{{adding ? 'Back to agents' : '＋ Add agent'}}</button>
+        }
+      </div>
+      @if (!adding) {
+        <label class="agent-filter">Agent status
+          <select [value]="agentStatus" (change)="changeAgentStatus($event)">
+            <option value="ALL">All</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </label>
+      } @else {
+        <p class="helper">Select an active organization member to give them the IT Support Agent role.</p>
+      }
+      <div class="agent-table">
+        <div class="agent-table-head"><span>Agent</span><span>Email</span><span>Status</span><span>Action</span></div>
+        @for (user of users(); track user.id) {
+          <div class="agent-row">
+            <span class="agent"><span class="agent-avatar">{{user.fullName.substring(0,1).toUpperCase()}}</span><strong>{{user.fullName}}</strong></span>
+            <span class="agent-email">{{user.email}}</span>
+            <span><span class="status-badge" [class.inactive]="user.status !== 'ACTIVE'">{{user.status === 'ACTIVE' ? 'Active' : 'Inactive'}}</span></span>
+            <span>
+              @if (canManage()) {
+                <button class="agent-action" (click)="changeRole(user)" [disabled]="loading()">{{adding ? 'Make agent' : 'Remove role'}}</button>
+              } @else { <span class="muted">—</span> }
+            </span>
+          </div>
+        } @empty { @if (!loading() && !error()) { <p class="empty">{{adding ? 'No matching active users.' : 'No support agents match this filter.'}}</p> } }
+      </div>
+      @if (pages > 1) {
+        <div class="agent-pagination">
+          <button class="agent-action" (click)="loadUsers(page - 1)" [disabled]="loading() || !page">Previous</button>
+          <span>Page {{page + 1}} of {{pages}}</span>
+          <button class="agent-action" (click)="loadUsers(page + 1)" [disabled]="loading() || page + 1 >= pages">Next</button>
+        </div>
+      }
+    </section>
+  } @else if (stats(); as data) {
+    @if (view === 'reports') {
+      <section class="management-card summary-card">
+        <h2>Organization request summary</h2>
+        <div class="report-grid">
+          <article><small>Total requests</small><strong>{{data.totalRequests}}</strong></article>
+          <article class="success"><small>Resolved</small><strong>{{data.resolvedRequests}}</strong></article>
+          <article><small>Closed</small><strong>{{data.closedRequests ?? 0}}</strong></article>
+          <article class="escalated"><small>Escalated</small><strong>{{data.escalatedRequests ?? 0}}</strong></article>
+          <article class="wide"><small>Average resolution time</small><strong>{{data.averageResolutionHours == null ? 'Unavailable' : data.averageResolutionHours + ' h'}}</strong></article>
+        </div>
+      </section>
+    }
+    <section class="category-card" aria-label="IT support request categories">
+      <div class="category-grid">
+        @for (category of fixedCategories; track category) {
+          <article class="category-card-item">
+            <div class="category-icon" [attr.data-category]="categoryIcon(category)" aria-hidden="true">
+              @switch (categoryIcon(category)) {
+                @case ('hardware') { <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg> }
+                @case ('software') { <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M14 7l-4 10"/></svg> }
+                @case ('access') { <svg viewBox="0 0 24 24"><circle cx="12" cy="16" r="3"/><path d="M12 13V7a4 4 0 0 1 8 0v2M8 21h8"/></svg> }
+                @case ('network') { <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg> }
+                @case ('email') { <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg> }
+                @default { <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.3c-.9.5-1.5 1.1-1.5 2.2M12 17h.01"/></svg> }
+              }
+            </div>
+            <div class="category-copy">
+              <h2>{{categoryLabel(category)}}</h2>
+              <p>Support requests</p>
+            </div>
+            <strong class="category-count" [attr.aria-label]="categoryCount(data, category) + ' requests'">{{categoryCount(data, category)}}<span>requests</span></strong>
+          </article>
+        }
+      </div>
+    </section>
+  }
+} @else { <p role="alert">Access denied.</p> }

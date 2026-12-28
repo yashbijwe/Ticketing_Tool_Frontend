@@ -1,0 +1,19 @@
+
+    <section class="page platform-page">
+      <header class="page-header"><div><nav class="breadcrumb" aria-label="Breadcrumb"><a routerLink="/platform/dashboard">Platform</a> / Templates</nav><h1>{{template()?.name || 'Project templates'}}</h1></div></header>
+      @if (loading()) { <p class="loading-state" role="status">Loading templates...</p> }
+      @if (error()) { <div class="error-state" role="alert">{{error()}}</div> }
+      @if (template(); as item) {
+        <section class="detail"><p>{{item.description}}</p><dl><div><dt>Code</dt><dd>{{item.templateCode}}</dd></div><div><dt>Type</dt><dd>{{item.projectType}}</dd></div><div><dt>Status</dt><dd>{{item.active?'Active':'Inactive'}}</dd></div></dl><div class="groups"><section><h2>Default project roles</h2>@for(role of item.defaultRoles;track role){<span>{{role}}</span>}</section><section><h2>Ticket types</h2>@for(type of item.supportedTicketTypes;track type){<span>{{type}}</span>}</section><section><h2>Workflow statuses</h2>@for(status of item.defaultWorkflowStatuses;track status){<span>{{status}}</span>}</section></div><a class="back" routerLink="/platform/templates">Back to templates</a></section>
+      } @else if (templates().length) {
+        <section class="data-panel list"><div class="table-wrap" role="region" tabindex="0" aria-label="Project templates"><table class="platform-table">
+          <thead><tr><th scope="col">Template</th><th scope="col">Project type</th><th scope="col">Default roles</th><th scope="col">Status</th></tr></thead>
+          <tbody>@for(item of templates();track item.id){<tr class="template-row">
+            <td data-label="Template"><a class="template-link" [routerLink]="['/platform/templates',item.templateCode]">{{item.name}}</a><small>{{item.description}}</small></td>
+            <td data-label="Project type">{{item.projectType}}</td>
+            <td data-label="Default roles">{{item.defaultRoles.length}} roles</td>
+            <td data-label="Status"><span class="status-pill" [class.inactive]="!item.active">{{item.active?'Active':'Inactive'}}</span></td>
+          </tr>} @empty { <tr><td class="empty-cell" colspan="4"><p class="empty-state">No active templates are available.</p></td></tr> }</tbody>
+        </table></div></section>
+      } @else if (!loading() && !error()) { <section class="data-panel"><p class="empty-state">No active templates are available.</p></section> }
+    </section>

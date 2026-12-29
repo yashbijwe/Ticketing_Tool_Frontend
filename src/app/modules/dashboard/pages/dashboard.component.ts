@@ -5,6 +5,8 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { DashboardService } from '../services/dashboard.service';
 import { TicketCollaborationService } from '../../ticket/services/ticket-collaboration.service';
 import { PermissionStore } from '../../../core/services/permission-store.service';
+import { ItSupportService } from '../../support/services/it-support.service';
+import { SupportRequestSummary } from '../../support/models/support.model';
 
 interface FocusTicket { id:string; ticketKey:string; projectId:string; projectKey:string; projectName:string; title:string; status:string; priority:string; dueDate:string|null; overdue:boolean; updatedAt:string }
 interface WorkData {
@@ -27,6 +29,9 @@ export class DashboardComponent {
   readonly error = signal('');
   readonly filter = signal('All');
   readonly recentActivity = signal<RecentActivity[]>([]);
+  readonly assignedSupportRequests = signal<SupportRequestSummary[]>([]);
+  readonly assignedSupportLoading = signal(false);
+  readonly assignedSupportError = signal('');
   readonly filters = ['All','Due this week','High priority'];
   readonly inProjectContext = computed(() => this.permissions.activeProject() !== null);
   readonly ticketCreateQueryParams = computed(() => {
@@ -34,7 +39,7 @@ export class DashboardComponent {
     return projectId ? { projectId } : {};
   });
 
-  constructor(private dashboard:DashboardService, private collaboration:TicketCollaborationService, readonly permissions:PermissionStore) {
+  constructor(private dashboard:DashboardService, private collaboration:TicketCollaborationService, private support:ItSupportService, readonly permissions:PermissionStore) {
     effect(onCleanup => {
       const projectId = this.permissions.activeProject()?.projectId;
       this.data.set(null);
@@ -43,6 +48,24 @@ export class DashboardComponent {
         next: response => this.data.set(response.data as WorkData),
         error: error => this.error.set(error?.error?.message || 'Unable to load dashboard')
       });
+      onCleanup(() => request.unsubscribe());
+    });
+    effect(onCleanup => {
+      const agentId = this.permissions.canWorkSupportQueue() ? this.permissions.effective()?.userId : null;
+      this.assignedSupportRequests.set([]);
+      this.assignedSupportError.set('');
+      if (!agentId) {
+        this.assignedSupportLoading.set(false);
+        return;
+      }
+      this.assignedSupportLoading.set(true);
+      const request = this.support.getRequests({ assignedAgentId: agentId, page: 0, size: 20 }).subscribe({
+        next: response => this.assignedSupportRequests.set((response.data?.content || [])
+          .filter(item => item.status !== 'RESOLVED' && item.status !== 'CLOSED')
+          .slice(0, 5)),
+        error: error => this.assignedSupportError.set(error?.error?.message || 'Unable to load assigned support requests.'),
+      });
+      request.add(() => this.assignedSupportLoading.set(false));
       onCleanup(() => request.unsubscribe());
     });
     effect(onCleanup => {
@@ -57,21 +80,19 @@ export class DashboardComponent {
     const projectId = this.permissions.activeProject()?.projectId;
     return projectId
       ? this.permissions.hasProjectPermission(projectId, 'TICKET_VIEW')
-      : false;
+      : this.permissions.hasAnyProjectPermission('TICKET_VIEW');
   });
   readonly canCreateTickets = computed(() => {
     const projectId = this.permissions.activeProject()?.projectId;
     return projectId
       ? this.permissions.hasProjectPermission(projectId, 'TICKET_CREATE')
-      : false;
+      : this.permissions.hasAnyProjectPermission('TICKET_CREATE');
   });
   readonly authorizedTickets = computed(() => {
     const activeProjectId = this.permissions.activeProject()?.projectId;
-    return activeProjectId
-      ? (this.data()?.focusTickets ?? []).filter(ticket =>
-          ticket.projectId === activeProjectId &&
-          this.permissions.hasProjectPermission(ticket.projectId, 'TICKET_VIEW'))
-      : [];
+    return (this.data()?.focusTickets ?? []).filter(ticket =>
+      (!activeProjectId || ticket.projectId === activeProjectId) &&
+      this.permissions.hasProjectPermission(ticket.projectId, 'TICKET_VIEW'));
   });
 
   readonly filteredTickets = computed(() => {
@@ -95,5 +116,9 @@ export class DashboardComponent {
       },
       error: () => this.recentActivity.set([])
     });
+  }
+
+  statusLabel(status: string): string {
+    return status.replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
   }
 }

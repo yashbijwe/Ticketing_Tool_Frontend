@@ -21,8 +21,7 @@ const passwordPairValidator: ValidatorFn = (control: AbstractControl): Validatio
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './reset-temporary-password.component.html',
-  styleUrl: './reset-temporary-password.component.scss'
+  templateUrl: './reset-temporary-password.component.html'
 })
 export class ResetTemporaryPasswordComponent {
   readonly loading = signal(false);

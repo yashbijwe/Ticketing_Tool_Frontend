@@ -9,7 +9,7 @@ import { OrganizationCreationRequest } from '../../organization/models/organizat
   standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './platform-organizations.component.html',
-  styleUrl: './platform-organizations.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class PlatformOrganizationsComponent {
   readonly submitting = signal(false);

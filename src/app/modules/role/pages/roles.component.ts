@@ -10,8 +10,7 @@ import { PermissionStore } from '../../../core/services/permission-store.service
 @Component({
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './roles.component.html',
-  styleUrl: './roles.component.scss'
+  templateUrl: './roles.component.html'
 })
 export class RolesComponent implements OnInit {
   private readonly router = inject(Router);

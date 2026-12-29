@@ -11,7 +11,7 @@ import { AuditService } from '../services/audit.service';
   standalone: true,
   imports: [DatePipe, JsonPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './audit.component.html',
-  styleUrl: './audit.component.scss',
+  host: { class: 'block min-w-0' },
 })
 export class AuditComponent implements OnInit {
   private readonly audit = inject(AuditService);

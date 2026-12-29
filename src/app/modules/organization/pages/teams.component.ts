@@ -15,8 +15,7 @@ interface UserOption { id: string; fullName: string; email: string; status: stri
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './teams.component.html',
-  styleUrl: './teams.component.scss'
+  templateUrl: './teams.component.html'
 })
 export class TeamsComponent implements OnInit {
   readonly teams = signal<Team[]>([]);

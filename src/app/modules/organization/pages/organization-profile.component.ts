@@ -9,8 +9,7 @@ import { PermissionStore } from '../../../core/services/permission-store.service
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './organization-profile.component.html',
-  styleUrl: './organization-profile.component.scss'
+  templateUrl: './organization-profile.component.html'
 })
 export class OrganizationProfileComponent implements OnInit {
   readonly organization = signal<OrganizationDetail | null>(null);

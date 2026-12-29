@@ -8,8 +8,7 @@ import { AuthStore } from '../../../core/services/auth-store.service';
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+  templateUrl: './login.component.html'
 })
 export class LoginComponent {
   readonly showPassword = signal(false);

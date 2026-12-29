@@ -1,0 +1,86 @@
+<section class="mx-auto w-full max-w-[1480px] min-w-0 text-[var(--text-primary)]">
+  <nav class="mb-3 text-xs font-semibold text-[var(--text-secondary)]" aria-label="Breadcrumb">
+    <a class="text-[var(--link-color)] no-underline hover:underline" routerLink="/it-support/agents">Manage Agents</a>
+    <span aria-hidden="true"> / </span>
+    Agent details
+  </nav>
+
+  <a class="back mb-4 inline-flex min-h-10 items-center rounded-lg border border-[var(--input-border-color)] bg-[var(--surface-color)] px-4 font-semibold text-[var(--text-primary)] no-underline hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
+     routerLink="/it-support/agents">Back to Manage Agents</a>
+
+  @if (loading()) {
+    <p class="mt-4 text-sm text-[var(--text-secondary)]" role="status">Loading agent details…</p>
+  }
+  @if (error()) {
+    <div class="mt-4 rounded-lg bg-[var(--error-bg)] p-4 text-sm text-[var(--error-color)]" role="alert">{{error()}}</div>
+  }
+
+  @if (agent(); as selectedAgent) {
+    <header class="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--surface-color)] p-5 shadow-[var(--card-shadow)]">
+      <span class="grid h-14 w-14 flex-none place-items-center rounded-2xl bg-[var(--primary-light)] text-xl font-extrabold text-[var(--primary-color)]">{{selectedAgent.fullName.substring(0, 1).toUpperCase()}}</span>
+      <div class="min-w-0 flex-1">
+        <h1 class="m-0 text-2xl font-bold">{{selectedAgent.fullName}}</h1>
+        <p class="mb-0 mt-1 break-all text-sm text-[var(--text-secondary)]">{{selectedAgent.email}}</p>
+      </div>
+      <span class="inline-flex rounded-full bg-[var(--success-bg)] px-3 py-1 text-xs font-bold text-[var(--success-color)]"
+            [ngClass]="selectedAgent.status !== 'ACTIVE' ? 'bg-[var(--surface-muted)] text-[var(--text-secondary)]' : ''">{{statusLabel(selectedAgent.status)}}</span>
+    </header>
+
+    <section class="mt-4 rounded-xl border border-[var(--border-color)] bg-[var(--surface-color)] p-5 shadow-[var(--card-shadow)]" aria-labelledby="agent-info-heading">
+      <h2 id="agent-info-heading" class="mb-4 mt-0 text-lg font-bold">Agent information</h2>
+      <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div class="min-w-0 rounded-lg bg-[var(--surface-muted)] p-3"><dt class="text-xs text-[var(--text-secondary)]">Email</dt><dd class="mb-0 mt-1 break-all text-sm font-semibold">{{selectedAgent.email}}</dd></div>
+        <div class="min-w-0 rounded-lg bg-[var(--surface-muted)] p-3"><dt class="text-xs text-[var(--text-secondary)]">Role</dt><dd class="mb-0 mt-1 text-sm font-semibold">IT Support Agent</dd></div>
+        <div class="min-w-0 rounded-lg bg-[var(--surface-muted)] p-3"><dt class="text-xs text-[var(--text-secondary)]">Department</dt><dd class="mb-0 mt-1 text-sm font-semibold">{{selectedAgent.departmentName || 'Not specified'}}</dd></div>
+        <div class="min-w-0 rounded-lg bg-[var(--surface-muted)] p-3"><dt class="text-xs text-[var(--text-secondary)]">Job title</dt><dd class="mb-0 mt-1 text-sm font-semibold">{{selectedAgent.jobTitle || 'Not specified'}}</dd></div>
+        <div class="min-w-0 rounded-lg bg-[var(--surface-muted)] p-3"><dt class="text-xs text-[var(--text-secondary)]">Organization</dt><dd class="mb-0 mt-1 text-sm font-semibold">{{organization?.organizationName || 'Not available'}}</dd></div>
+        <div class="min-w-0 rounded-lg bg-[var(--surface-muted)] p-3"><dt class="text-xs text-[var(--text-secondary)]">Last sign in</dt><dd class="mb-0 mt-1 text-sm font-semibold">{{selectedAgent.lastLoginAt ? (selectedAgent.lastLoginAt | date:'medium') : 'Never'}}</dd></div>
+      </dl>
+    </section>
+
+    <section class="mt-4 rounded-xl border border-[var(--border-color)] bg-[var(--surface-color)] p-5 shadow-[var(--card-shadow)]" aria-labelledby="assigned-requests-heading">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="assigned-requests-heading" class="mb-1 mt-0 text-lg font-bold">Assigned support requests</h2>
+          <p class="m-0 text-sm text-[var(--text-secondary)]">Total assigned requests: {{requestCount()}}</p>
+        </div>
+      </div>
+      @if (requestsLoading()) {
+        <p class="text-sm text-[var(--text-secondary)]" role="status">Loading assigned requests…</p>
+      } @else if (requestsError()) {
+        <div class="rounded-lg bg-[var(--error-bg)] p-3 text-sm text-[var(--error-color)]" role="alert">{{requestsError()}}</div>
+      } @else if (requests().length) {
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+            <thead class="bg-[var(--surface-muted)] text-xs font-bold text-[var(--text-secondary)]">
+              <tr><th class="p-3">Request</th><th class="p-3">Category</th><th class="p-3">Priority</th><th class="p-3">Status</th><th class="p-3">Raised</th></tr>
+            </thead>
+            <tbody>
+              @for (request of requests(); track request.id) {
+                <tr class="border-t border-[var(--border-color)]">
+                  <td class="p-3"><a class="font-semibold text-[var(--link-color)] hover:underline" [routerLink]="['/it-support', request.id]">{{request.requestNumber}} · {{request.subject}}</a></td>
+                  <td class="p-3">{{request.category}}</td>
+                  <td class="p-3">{{statusLabel(request.priority)}}</td>
+                  <td class="p-3">{{statusLabel(request.status)}}</td>
+                  <td class="whitespace-nowrap p-3">{{request.createdAt | date:'mediumDate'}}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (requestCount() > requests().length) {
+          <p class="mb-0 mt-3 text-xs text-[var(--text-secondary)]">Showing {{requests().length}} of {{requestCount()}} assigned requests.</p>
+        }
+        @if (requestPages() > 1) {
+          <nav class="mt-4 flex flex-wrap items-center justify-end gap-3 text-sm text-[var(--text-secondary)]" aria-label="Assigned requests pagination">
+            <button class="min-h-9 rounded-lg border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50" type="button" [disabled]="requestsLoading() || requestPage() === 0" (click)="loadAssignedRequests(requestPage() - 1)">Previous</button>
+            <span>Page {{requestPage() + 1}} of {{requestPages()}}</span>
+            <button class="min-h-9 rounded-lg border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50" type="button" [disabled]="requestsLoading() || requestPage() + 1 >= requestPages()" (click)="loadAssignedRequests(requestPage() + 1)">Next</button>
+          </nav>
+        }
+      } @else {
+        <p class="mb-0 text-sm text-[var(--text-secondary)]">No assigned support requests.</p>
+      }
+    </section>
+  }
+</section>

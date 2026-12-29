@@ -12,7 +12,7 @@ import { ProjectService } from '../services/project.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './projects-list.component.html',
-  styleUrl: './projects-list.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class ProjectsListComponent implements OnInit {
   readonly statuses: ProjectStatus[] = ['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'];

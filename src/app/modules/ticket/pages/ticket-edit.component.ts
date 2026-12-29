@@ -13,7 +13,7 @@ import { TicketService } from '../services/ticket.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './ticket-edit.component.html',
-  styleUrl: './ticket-edit.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class TicketEditComponent implements OnInit {
   readonly ticketId: string;

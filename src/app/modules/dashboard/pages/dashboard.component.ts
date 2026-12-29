@@ -22,7 +22,7 @@ interface RecentActivity { id:string; ticketId:string; actorFullName:string; act
   standalone:true,
   imports:[CommonModule,RouterLink],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class DashboardComponent {
   readonly data = signal<WorkData|null>(null);

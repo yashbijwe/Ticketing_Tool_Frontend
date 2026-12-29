@@ -8,7 +8,7 @@ import { PermissionStore } from '../../../core/services/permission-store.service
   standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './platform-defaults.component.html',
-  styleUrl: './platform-defaults.component.scss',
+  host: { class: 'block min-w-0' },
 })
 export class PlatformDefaultsComponent implements OnInit {
   private readonly platform = inject(PlatformService);

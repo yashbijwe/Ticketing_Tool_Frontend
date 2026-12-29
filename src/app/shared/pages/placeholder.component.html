@@ -1,11 +1,11 @@
 
-    <section class="page">
-      <nav>Workspace / {{ title() }}</nav>
-      <h1>{{ title() }}</h1>
-      <div class="surface">
-        <img class="brand-logo" src="/assets/sumpositive-logo-v2-300x58-clean.png" alt="SumPositive company logo">
-        <h2>{{ title() }}</h2>
-        <p>This authorized screen is ready for backend integration.</p>
+    <section class="page w-full max-w-[1480px]">
+      <nav class="text-xs text-[var(--text-secondary)]">Workspace / {{ title() }}</nav>
+      <h1 class="my-[6px] mb-[18px] text-[26px] leading-[1.2]">{{ title() }}</h1>
+      <div class="surface grid min-h-[420px] place-content-center rounded-xl border border-[var(--border-color)] bg-[var(--surface-color)] p-6 text-center">
+        <img class="mx-auto block h-auto w-[min(180px,100%)] object-contain" src="/assets/sumpositive-logo-v2-300x58-clean.png" alt="SumPositive company logo">
+        <h2 class="my-[14px] mb-[6px] text-[20px] leading-[1.2]">{{ title() }}</h2>
+        <p class="m-0 text-[var(--text-secondary)]">This authorized screen is ready for backend integration.</p>
       </div>
     </section>
   

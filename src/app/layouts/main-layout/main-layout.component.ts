@@ -10,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './main-layout.component.html',
-  styleUrl: './main-layout.component.scss'
+  host: { class: 'block' }
 })
 export class MainLayoutComponent {
   readonly sidebarOpen = signal(false);

@@ -9,8 +9,7 @@ import { PermissionStore } from '../../../core/services/permission-store.service
 @Component({
   standalone: true,
   imports: [CommonModule, RouterLink],
-  templateUrl: './profile.component.html',
-  styleUrl: './profile.component.scss'
+  templateUrl: './profile.component.html'
 })
 export class ProfileComponent implements OnInit {
   readonly profile = signal<UserDetail | null>(null);

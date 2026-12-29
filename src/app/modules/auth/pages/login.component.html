@@ -1,33 +1,33 @@
 
-    <main class="login-page">
-      <section class="story">
-        <div class="brand"><img class="brand-lockup" src="/assets/sumpositive-wordmark-v2-300x58.png" alt="SumPositive, greater value by expertise"><img class="brand-mark" src="/assets/sumpositive-logo-v2-300x58-clean.png" alt=""></div>
-        <div class="story-copy">
-          <p class="eyebrow">Ticket management, made simple</p>
-          <h1>Keep every task moving forward.</h1>
-          <p class="story-description">Bring your team's work together, track progress, and deliver with confidence.</p>
-          <ul>
-            <li><span class="check" aria-hidden="true">✓</span>One clear view of every ticket</li>
-            <li><span class="check" aria-hidden="true">✓</span>Simple team assignment</li>
-            <li><span class="check" aria-hidden="true">✓</span>Progress that everyone can follow</li>
+    <main class="login-page min-h-[100dvh] grid grid-cols-[minmax(0,52.4%)_minmax(0,1fr)] bg-[var(--surface-color)] max-[680px]:grid-cols-1 max-[680px]:grid-rows-[auto_1fr]">
+      <section class="story min-h-[100dvh] flex flex-col px-[clamp(36px,6.15vw,118px)] pt-[clamp(36px,3.75vw,72px)] pb-[clamp(32px,3.6vw,68px)] text-white bg-[radial-gradient(ellipse_at_left_80%,#28384a,transparent_65%),linear-gradient(145deg,#0d0e12,#141624_50%,#151d35)] max-[900px]:p-10 max-[680px]:min-h-0 max-[680px]:px-[26px] max-[680px]:py-6">
+        <div class="relative w-fit max-w-full"><img class="block w-[clamp(205px,16.15vw,310px)] invert hue-rotate-180 max-[680px]:w-[190px]" src="/assets/sumpositive-wordmark-v2-300x58.png" alt="SumPositive, greater value by expertise"><img class="absolute left-[var(--brand-mark-inset,0)] top-1/2 block w-[var(--brand-mark-width,100%)] -translate-y-1/2 [clip-path:inset(0_80.66%_0_0)]" src="/assets/sumpositive-logo-v2-300x58-clean.png" alt=""></div>
+        <div class="story-copy my-[clamp(76px,11.75vh,104px)] mt-auto max-[680px]:hidden">
+          <p class="eyebrow mb-[clamp(20px,1.5vw,29px)] text-[clamp(11px,.8vw,15px)] font-bold uppercase tracking-[.18em] text-[#6ca8ff]">Ticket management, made simple</p>
+          <h1 class="mb-[clamp(20px,1.6vw,30px)] text-[clamp(36px,3.5vw,68px)] leading-[1.08] tracking-[-.035em] text-white">Keep every task moving forward.</h1>
+          <p class="story-description max-w-[700px] text-[clamp(16px,1.2vw,23px)] leading-[1.75] text-[#bdc6d5]">Bring your team's work together, track progress, and deliver with confidence.</p>
+          <ul class="mt-[clamp(36px,3vw,58px)] grid list-none gap-[clamp(16px,1.15vw,22px)] p-0">
+            <li class="flex items-center gap-[clamp(12px,.85vw,16px)] text-[clamp(14px,1.05vw,20px)] text-[#e4e9f1]"><span class="check grid aspect-square w-[1.4em] flex-none place-items-center rounded-full bg-[rgb(59_130_246_/_23%)] font-extrabold text-[#82b5ff]" aria-hidden="true">✓</span>One clear view of every ticket</li>
+            <li class="flex items-center gap-[clamp(12px,.85vw,16px)] text-[clamp(14px,1.05vw,20px)] text-[#e4e9f1]"><span class="check grid aspect-square w-[1.4em] flex-none place-items-center rounded-full bg-[rgb(59_130_246_/_23%)] font-extrabold text-[#82b5ff]" aria-hidden="true">✓</span>Simple team assignment</li>
+            <li class="flex items-center gap-[clamp(12px,.85vw,16px)] text-[clamp(14px,1.05vw,20px)] text-[#e4e9f1]"><span class="check grid aspect-square w-[1.4em] flex-none place-items-center rounded-full bg-[rgb(59_130_246_/_23%)] font-extrabold text-[#82b5ff]" aria-hidden="true">✓</span>Progress that everyone can follow</li>
           </ul>
         </div>
-        <p class="story-footer">SumPositive <span>·</span> Workspace</p>
+        <p class="story-footer m-0 text-[10px] font-bold uppercase tracking-[2px] text-[#78849a] max-[680px]:hidden">SumPositive <span class="px-[5px] text-[#3b82f6]">·</span> Workspace</p>
       </section>
-      <section class="panel">
-        <div class="card">
-          <p class="eyebrow">Welcome back</p>
-          <h2>Sign in to your workspace</h2>
-          <p class="subtitle">Use your work email and password to continue.</p>
-          @if (passwordChanged()) { <div class="success" role="status">Your password has been changed. Sign in with your new password.</div> }
-          @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
-          <form [formGroup]="form" (ngSubmit)="submit()">
-            <label>Work email<input type="email" formControlName="email" autocomplete="email" placeholder="name@company.com"></label>
-            <div class="password-field"><label for="login-password">Password</label><div class="password"><input id="login-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Enter password"><button type="button" (click)="showPassword.set(!showPassword())">{{showPassword()?'Hide':'Show'}}</button></div></div>
-            <button class="primary" [disabled]="form.invalid || loading()" type="submit">{{loading()?'Signing in...':'Sign in'}}</button>
+      <section class="panel grid place-items-center p-[clamp(32px,5vw,80px)] max-[900px]:p-10 max-[680px]:px-[26px] max-[680px]:py-9">
+        <div class="card w-[min(clamp(430px,31.4vw,603px),100%)]">
+          <p class="eyebrow mb-[clamp(12px,1vw,19px)] text-[clamp(11px,.8vw,15px)] font-bold uppercase tracking-[.18em] text-[#2459a5]">Welcome back</p>
+          <h2 class="m-0 text-[clamp(28px,2.2vw,42px)] leading-[1.15] tracking-[-.03em] text-[var(--text-primary)]">Sign in to your workspace</h2>
+          <p class="subtitle my-[clamp(14px,1.2vw,23px)] mb-[clamp(30px,2.8vw,54px)] text-[clamp(14px,1.05vw,20px)] leading-[1.6] text-[var(--text-secondary)] max-[680px]:mb-[26px]">Use your work email and password to continue.</p>
+          @if (passwordChanged()) { <div class="success mb-4 rounded-[7px] border border-[var(--success-border)] bg-[var(--success-bg)] p-3 text-[13px] text-[var(--success-color)]" role="status">Your password has been changed. Sign in with your new password.</div> }
+          @if (error()) { <div class="alert mb-4 rounded-[7px] border border-[var(--error-border)] bg-[var(--error-bg)] p-3 text-[13px] text-[var(--error-color)]" role="alert">{{ error() }}</div> }
+          <form class="grid gap-[clamp(20px,1.55vw,30px)]" [formGroup]="form" (ngSubmit)="submit()">
+            <label class="grid gap-[clamp(9px,.9vw,17px)] text-[clamp(13px,.95vw,18px)] font-semibold text-[var(--text-primary)]">Work email<input class="h-[clamp(48px,3.6vw,69px)] w-full rounded-[clamp(8px,.75vw,14px)] border border-[var(--border-color)] bg-[#e7eefc] px-[clamp(14px,1.15vw,22px)] text-[clamp(14px,1.05vw,20px)] font-normal text-[var(--text-primary)] focus:border-[#3b82f6] focus:outline-2 focus:outline-[#3b82f6] focus:outline-offset-1" type="email" formControlName="email" autocomplete="email" placeholder="name@company.com"></label>
+            <div class="password-field grid gap-[clamp(9px,.9vw,17px)]"><label class="grid gap-[clamp(9px,.9vw,17px)] text-[clamp(13px,.95vw,18px)] font-semibold text-[var(--text-primary)]" for="login-password">Password</label><div class="password relative"><input class="h-[clamp(48px,3.6vw,69px)] w-full rounded-[clamp(8px,.75vw,14px)] border border-[var(--border-color)] bg-[#e7eefc] py-0 pl-[clamp(14px,1.15vw,22px)] pr-[72px] text-[clamp(14px,1.05vw,20px)] font-normal text-[var(--text-primary)] focus:border-[#3b82f6] focus:outline-2 focus:outline-[#3b82f6] focus:outline-offset-1" id="login-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Enter password"><button class="absolute top-1/2 right-2 h-8 -translate-y-1/2 border-0 bg-transparent px-[9px] text-xs font-bold text-[#2459a5]" type="button" (click)="showPassword.set(!showPassword())">{{showPassword()?'Hide':'Show'}}</button></div></div>
+            <button class="primary h-[var(--field-height)] rounded-[clamp(8px,.75vw,14px)] border-0 bg-[#1f2937] text-[clamp(16px,1.15vw,22px)] font-bold text-white hover:not-disabled:bg-[#303c4f] disabled:cursor-not-allowed disabled:opacity-100" [disabled]="form.invalid || loading()" type="submit">{{loading()?'Signing in...':'Sign in'}}</button>
           </form>
-          <a class="forgot-link" routerLink="/forgot-password">Forgot password?</a>
-          <p class="security-note">Protected workspace · Secure JWT authentication</p>
+          <a class="forgot-link mt-[clamp(20px,1.2vw,23px)] block text-right text-[clamp(13px,.95vw,18px)] font-medium text-[#2459a5] no-underline hover:underline" routerLink="/forgot-password">Forgot password?</a>
+          <p class="security-note mt-[clamp(30px,2vw,40px)] mb-0 flex items-center justify-center gap-2 text-center text-[clamp(12px,.85vw,16px)] text-[var(--text-secondary)] max-[680px]:mt-[30px]">Protected workspace · Secure JWT authentication</p>
         </div>
       </section>
     </main>

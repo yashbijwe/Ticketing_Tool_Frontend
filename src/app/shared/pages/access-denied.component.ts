@@ -5,8 +5,7 @@ import { AuthStore } from '../../core/services/auth-store.service';
 @Component({
   standalone: true,
   imports: [RouterLink],
-  templateUrl: './access-denied.component.html',
-  styleUrl: './access-denied.component.scss'
+  templateUrl: './access-denied.component.html'
 })
 export class AccessDeniedComponent {
   constructor(private auth: AuthStore) {}

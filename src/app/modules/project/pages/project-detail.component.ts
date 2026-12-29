@@ -24,7 +24,7 @@ interface UserOption { id: string; fullName: string; email: string; status: stri
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './project-detail.component.html',
-  styleUrl: './project-detail.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class ProjectDetailComponent implements OnInit {
   projectId: string;

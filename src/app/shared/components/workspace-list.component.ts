@@ -2,7 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { finalize, Subscription } from 'rxjs';
+import { finalize, forkJoin, Subscription } from 'rxjs';
 import { PageResponse } from '../../core/models/api.model';
 import { ProjectCard } from '../../modules/project/models/project.model';
 import { SupportQueueMetrics } from '../../modules/support/models/support.model';
@@ -39,7 +39,7 @@ interface Row {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './workspace-list.component.html',
-  styleUrl: './workspace-list.component.scss'
+  host: { class: 'block w-full' }
 })
 export class WorkspaceListComponent implements OnInit {
   title = 'Workspace';
@@ -88,7 +88,7 @@ export class WorkspaceListComponent implements OnInit {
 
   get breadcrumb(): string { return `Workspace / ${this.title}`; }
   supportDescription(): string {
-    if (this.supportView === 'mine') return 'Requests you have submitted.';
+    if (this.supportView === 'mine') return '';
     if (this.supportView === 'assigned') return 'Requests assigned to you.';
     if (this.supportView === 'escalations') return 'Escalated requests requiring attention.';
     return 'Support queue for the IT team.';
@@ -128,7 +128,11 @@ export class WorkspaceListComponent implements OnInit {
     if (this.title === 'Tickets' && row.projectId && this.permissions.hasProjectPermission(row.projectId, 'TICKET_VIEW')) return ['/tickets', row.id];
     if (this.title === 'IT Support' && this.supportHeading) {
       const userId = this.permissions.effective()?.userId;
-      if (this.supportView === 'mine' && !this.permissions.canViewAllSupport() && row.requester?.id !== userId) return [];
+      if (this.supportView === 'mine' && !this.permissions.canViewAllSupport()) {
+        const isSupportAgent = this.permissions.effective()?.organizationRole === 'IT_SUPPORT_AGENT';
+        const isInAgentScope = row.requester?.id === userId || (isSupportAgent && row.assignedAgent?.id === userId);
+        if (!isInAgentScope) return [];
+      }
       if (this.assignedOnly && row.assignedAgent?.id !== userId) return [];
       if (this.supportView === 'escalations' && row.status !== 'ESCALATED') return [];
       if (this.permissions.canViewSupportRequest(row.requester?.id, row.assignedAgent?.id)) return ['/it-support', row.id];
@@ -190,6 +194,44 @@ export class WorkspaceListComponent implements OnInit {
       }
       const requesterId = this.supportView === 'mine' && !this.permissions.canViewAllSupport()
         ? this.permissions.effective()?.userId : undefined;
+      const currentUserId = this.permissions.effective()?.userId;
+      if (this.supportView === 'mine' && this.permissions.effective()?.organizationRole === 'IT_SUPPORT_AGENT' && currentUserId) {
+        this.rows.set([]);
+        this.workloadLabel.set('');
+        this.queueRequest = forkJoin({
+          submitted: this.support.getRequests({
+            requesterId: currentUserId,
+            search: this.search || undefined,
+            status: this.statusFilter || undefined,
+            priority: this.priorityFilter || undefined,
+            page: this.page(),
+            size: 10,
+          }),
+          assigned: this.support.getRequests({
+            assignedAgentId: currentUserId,
+            search: this.search || undefined,
+            status: this.statusFilter || undefined,
+            priority: this.priorityFilter || undefined,
+            page: this.page(),
+            size: 10,
+          }),
+        }).pipe(finalize(() => this.loading.set(false))).subscribe({
+          next: ({ submitted, assigned }) => {
+            const content = [...new Map(
+              [...submitted.data.content, ...assigned.data.content].map(row => [row.id, row]),
+            ).values()];
+            this.setPage({
+              ...submitted.data,
+              content,
+              totalPages: Math.max(submitted.data.totalPages, assigned.data.totalPages),
+              totalElements: content.length,
+            });
+            this.filteredPage.set(true);
+          },
+          error: error => this.error.set(error?.error?.message || 'Unable to load support requests.'),
+        });
+        return;
+      }
       const assignedAgentId = this.assignedOnly ? this.permissions.effective()?.userId : undefined;
       this.rows.set([]);
       this.workloadLabel.set(this.assignedOnly ? 'Assigned to me' : '');

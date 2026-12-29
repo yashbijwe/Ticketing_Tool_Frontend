@@ -19,7 +19,7 @@ interface ParentOption { id: string; ticketKey: string; title: string; type: Tic
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './ticket-create.component.html',
-  styleUrl: './ticket-create.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class TicketCreateComponent implements OnInit {
   readonly projects = signal<ProjectCard[]>([]);

@@ -1,43 +1,43 @@
-<section class="page">
-  <header class="page-heading"><nav><a routerLink="/it-support/mine">IT Support</a><span aria-hidden="true"> / </span>Raise request</nav><h1>Raise an IT support request</h1><p>The IT team usually responds within 4 working hours.</p></header>
-  @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+<section class="page mx-auto w-full max-w-[1480px] text-[var(--text-primary)]">
+  <header class="page-heading mb-5"><nav class="mb-3 text-xs font-semibold text-[var(--text-secondary)]"><a class="text-[var(--link-color)] no-underline" routerLink="/it-support/mine">IT Support</a><span aria-hidden="true"> / </span>Raise request</nav><h1 class="mb-[5px] mt-0 text-[25px] leading-[1.25] max-[560px]:text-2xl">Raise an IT support request</h1><p class="m-0 text-[var(--text-secondary)]">The IT team usually responds within 4 working hours.</p></header>
+  @if (error()) { <div class="error mb-3 rounded-[9px] bg-[var(--error-bg)] p-3 text-[var(--error-color)]" role="alert">{{ error() }}</div> }
   <form [formGroup]="form" (ngSubmit)="submit()">
-    <div class="form-layout">
-      <div class="form-main">
-        <section class="panel category-panel">
-          <h2>1. Choose a category <span class="required">*</span></h2>
-          <div class="category-grid">
+    <div class="form-layout grid grid-cols-[minmax(0,1.8fr)_minmax(270px,1fr)] items-start gap-[18px] max-[1100px]:grid-cols-[minmax(0,1.55fr)_minmax(245px,1fr)] max-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(230px,1fr)] max-[760px]:grid-cols-1">
+      <div class="form-main grid min-w-0 gap-4">
+        <section class="panel category-panel box-border w-full rounded-[9px] border border-[var(--border-color)] bg-[var(--surface-color)] p-[18px] shadow-none max-[1100px]:p-4 max-[560px]:p-[18px]">
+          <h2 class="mb-[14px] mt-0 text-[19px] leading-[1.25]">1. Choose a category <span class="required text-[var(--error-color)]">*</span></h2>
+          <div class="category-grid grid grid-cols-2 gap-3 max-[560px]:grid-cols-1">
             @for(category of categories; track category){
-              <label class="category-option" [class.selected]="form.controls.category.value === category" [for]="'category-' + category">
-                <input type="radio" formControlName="category" [id]="'category-' + category" [value]="category">
-                <span class="category-copy"><strong>{{categoryLabel(category)}}</strong><small>{{categoryDescription(category)}}</small></span>
+              <label class="category-option flex min-h-[72px] min-w-0 cursor-pointer items-center gap-[10px] rounded-[9px] border border-[var(--border-color)] px-[14px] py-3" [ngClass]="form.controls.category.value === category ? 'border-2 border-[var(--accent-blue)] bg-[#f7faff] p-[11px_13px]' : ''" [for]="'category-' + category">
+                <input class="m-0 h-4 w-4 flex-none accent-[var(--accent-blue)]" type="radio" formControlName="category" [id]="'category-' + category" [value]="category">
+                <span class="category-copy grid min-w-0 gap-[3px]"><strong class="text-[15px]">{{categoryLabel(category)}}</strong><small class="text-[13px] leading-[1.4] text-[var(--text-secondary)]">{{categoryDescription(category)}}</small></span>
               </label>
             }
           </div>
-          @if(form.controls.category.invalid && form.controls.category.touched){<p class="field-error" role="alert">Choose a request category.</p>}
+          @if(form.controls.category.invalid && form.controls.category.touched){<p class="field-error mt-2 text-[13px] text-[var(--error-color)]" role="alert">Choose a request category.</p>}
         </section>
-        <section class="panel issue-panel">
-          <h2>2. Describe the issue</h2>
-          <div class="fields">
-            <label class="wide"><span class="field-label">Subject <span class="required">*</span></span><input formControlName="subject" maxlength="250" placeholder="Briefly describe the issue"></label>
-            <label class="wide"><span class="field-label">Details <span class="required">*</span></span><textarea formControlName="description" maxlength="20000" rows="5" placeholder="Include the details needed to investigate"></textarea></label>
-            <label><span class="field-label">Urgency</span><select formControlName="priority"><option value="LOW">Low - limited impact</option><option value="MEDIUM">Medium - affects my work</option><option value="HIGH">High - blocks my work</option><option value="CRITICAL">Critical - urgent outage</option></select></label>
-            <label><span class="field-label">Asset tag <span class="optional">Optional</span></span><input formControlName="assetTag" maxlength="100" placeholder="e.g. SP-LT-0412"></label>
-            <label class="wide"><span class="field-label">Affected department <span class="optional">Optional</span></span><select formControlName="affectedDepartmentId"><option value="">Use my department</option>@for(department of departments();track department.id){<option [value]="department.id">{{department.name}}</option>}</select></label>
+        <section class="panel issue-panel box-border w-full rounded-[9px] border border-[var(--border-color)] bg-[var(--surface-color)] p-[18px] shadow-none max-[1100px]:p-4 max-[560px]:p-[18px]">
+          <h2 class="mb-[14px] mt-0 text-[19px] leading-[1.25]">2. Describe the issue</h2>
+          <div class="fields grid w-full grid-cols-2 gap-[14px] max-[560px]:grid-cols-1">
+            <label class="wide grid gap-[7px] text-sm font-semibold text-[var(--text-secondary)] max-[560px]:col-auto"><span class="field-label inline-flex items-baseline gap-1">Subject <span class="required text-[var(--error-color)]">*</span></span><input class="box-border h-10 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[11px] text-sm transition focus:border-[var(--accent-blue)] focus:outline-none focus:shadow-[0_0_0_3px_rgb(59_130_246_/_10%)]" formControlName="subject" maxlength="250" placeholder="Briefly describe the issue"></label>
+            <label class="wide grid gap-[7px] text-sm font-semibold text-[var(--text-secondary)] max-[560px]:col-auto"><span class="field-label inline-flex items-baseline gap-1">Details <span class="required text-[var(--error-color)]">*</span></span><textarea class="box-border h-auto min-h-[110px] w-full min-w-0 resize-y rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] p-[11px] text-sm transition focus:border-[var(--accent-blue)] focus:outline-none focus:shadow-[0_0_0_3px_rgb(59_130_246_/_10%)]" formControlName="description" maxlength="20000" rows="5" placeholder="Include the details needed to investigate"></textarea></label>
+            <label class="grid gap-[7px] text-sm font-semibold text-[var(--text-secondary)]"><span class="field-label">Urgency</span><select class="box-border h-10 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[11px] text-sm" formControlName="priority"><option value="LOW">Low - limited impact</option><option value="MEDIUM">Medium - affects my work</option><option value="HIGH">High - blocks my work</option><option value="CRITICAL">Critical - urgent outage</option></select></label>
+            <label class="grid gap-[7px] text-sm font-semibold text-[var(--text-secondary)]"><span class="field-label inline-flex items-baseline justify-between">Asset tag <span class="optional text-[13px] font-normal text-[var(--text-secondary)]">Optional</span></span><input class="box-border h-10 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[11px] text-sm" formControlName="assetTag" maxlength="100" placeholder="e.g. SP-LT-0412"></label>
+            <label class="wide grid gap-[7px] text-sm font-semibold text-[var(--text-secondary)] max-[560px]:col-auto"><span class="field-label inline-flex items-baseline justify-between">Affected department <span class="optional text-[13px] font-normal text-[var(--text-secondary)]">Optional</span></span><select class="box-border h-10 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[11px] text-sm" formControlName="affectedDepartmentId"><option value="">Use my department</option>@for(department of departments();track department.id){<option [value]="department.id">{{department.name}}</option>}</select></label>
           </div>
         </section>
-        <div class="actions"><button type="button" class="secondary" (click)="cancel()">Cancel</button><button class="primary" [disabled]="form.invalid || submitting()" type="submit">{{submitting()?'Submitting...':'Submit request'}}</button></div>
+        <div class="actions flex justify-end gap-[10px] max-[560px]:flex-wrap"><button type="button" class="secondary min-h-10 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-4 text-sm font-semibold text-[var(--text-secondary)] max-[560px]:flex-1" (click)="cancel()">Cancel</button><button class="primary min-h-10 rounded-md border-0 bg-[var(--primary-color)] px-4 text-sm font-bold text-white disabled:opacity-[.55] max-[560px]:flex-1" [disabled]="form.invalid || submitting()" type="submit">{{submitting()?'Submitting...':'Submit request'}}</button></div>
       </div>
-      <aside class="form-aside">
-        <section class="panel next-steps">
-          <h2>What happens next</h2>
-          <ol><li>IT reviews and assigns your request</li><li>You get updates by email and in the app</li><li>IT resolves the issue</li><li>You confirm and the request closes</li></ol>
+      <aside class="form-aside grid min-w-0 gap-4 max-[760px]:grid-cols-2 max-[560px]:grid-cols-1">
+        <section class="panel next-steps box-border w-full rounded-[9px] border border-[var(--border-color)] bg-[var(--surface-color)] p-[18px] shadow-none max-[1100px]:p-4 max-[560px]:p-[18px]">
+          <h2 class="mb-[14px] mt-0 text-[18px]">What happens next</h2>
+          <ol class="m-0 grid gap-[10px] pl-[19px] text-sm leading-[1.5]"><li>IT reviews and assigns your request</li><li>You get updates by email and in the app</li><li>IT resolves the issue</li><li>You confirm and the request closes</li></ol>
         </section>
-        <section class="panel open-requests">
-          <h2>Your open requests</h2>
+        <section class="panel open-requests box-border w-full rounded-[9px] border border-[var(--border-color)] bg-[var(--surface-color)] p-[18px] shadow-none max-[1100px]:p-4 max-[560px]:p-[18px]">
+          <h2 class="mb-[10px] mt-0 text-[18px]">Your open requests</h2>
           @for(request of openRequests(); track request.id){
-            <a class="open-request" [routerLink]="['/it-support', request.id]"><span><strong>{{request.subject}}</strong><small>{{request.requestNumber}}</small></span><span class="request-status" [attr.data-status]="request.status">{{statusLabel(request.status)}}</span></a>
-          } @empty { <p class="empty-requests">No open requests.</p> }
+            <a class="open-request flex min-w-0 items-center justify-between gap-2 border-t border-[#edf0f4] py-[9px] text-[var(--text-primary)] no-underline first:border-0" [routerLink]="['/it-support', request.id]"><span class="grid min-w-0 gap-[2px]"><strong class="overflow-hidden text-ellipsis whitespace-nowrap text-sm">{{request.subject}}</strong><small class="text-xs text-[var(--text-secondary)]">{{request.requestNumber}}</small></span><span class="request-status flex-none rounded-full bg-[var(--primary-light)] px-[7px] py-1 text-[13px] font-bold text-[var(--link-color)] data-[status=IN_PROGRESS]:bg-[var(--primary-color)] data-[status=IN_PROGRESS]:text-white data-[status=RESOLVED]:bg-[var(--success-bg)] data-[status=RESOLVED]:text-[var(--success-color)]" [attr.data-status]="request.status">{{statusLabel(request.status)}}</span></a>
+          } @empty { <p class="empty-requests m-0 py-2 text-[13px] text-[var(--text-secondary)]">No open requests.</p> }
         </section>
       </aside>
     </div>

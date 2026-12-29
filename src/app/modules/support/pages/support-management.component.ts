@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { SUPPORT_CATEGORIES, SupportQueueMetrics } from '../models/support.model';
 import { UserSummary } from '../../user/models/user.model';
@@ -10,8 +10,9 @@ import { PermissionStore } from '../../../core/services/permission-store.service
 
 @Component({
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './support-management.component.html',
-  styleUrl: './support-management.component.scss'
+  host: { class: 'relative block w-full overflow-hidden p-[clamp(16px,2.2vw,26px)] shadow-[0_12px_32px_rgb(15_23_42_/_7%)] [&>*]:relative' }
 })
 export class SupportManagementComponent implements OnInit {
   private readonly permissions = inject(PermissionStore);

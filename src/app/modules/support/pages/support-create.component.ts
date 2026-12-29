@@ -14,7 +14,7 @@ import { ItSupportService } from '../services/it-support.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './support-create.component.html',
-  styleUrl: './support-create.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class SupportCreateComponent implements OnInit {
   readonly categories = SUPPORT_CATEGORIES;

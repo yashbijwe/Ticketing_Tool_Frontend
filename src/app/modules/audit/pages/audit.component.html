@@ -1,20 +1,20 @@
 
     @if (!id) {
-      <header class="page-header">
-        <div><h1>Activity and audit log</h1>
-          <p>Every change to tickets, projects, users and settings.</p></div>
-        <div class="header-actions"><button class="refresh-icon" type="button" (click)="reset()" [disabled]="loading()" aria-label="Refresh audit log" title="Refresh audit log">↻</button>
-          <button class="export" type="button" (click)="exportPage()" [disabled]="loading() || !entries().length">Export</button></div>
+      <header class="page-header mb-4 flex items-center justify-between gap-5 max-[700px]:items-start max-[420px]:flex-col">
+        <div><h1 class="mb-1 mt-0 text-[23px] leading-[1.2] tracking-normal">Activity and audit log</h1>
+          <p class="m-0 text-xs text-[var(--text-secondary)]">Every change to tickets, projects, users and settings.</p></div>
+        <div class="header-actions flex items-center gap-2"><button class="refresh-icon min-h-[34px] w-[34px] border-0 p-0 text-lg hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-[.55]" type="button" (click)="reset()" [disabled]="loading()" aria-label="Refresh audit log" title="Refresh audit log">↻</button>
+          <button class="export min-h-9 min-w-[70px] rounded-[7px] border border-[var(--input-border-color)] bg-white text-xs font-semibold hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-[.55]" type="button" (click)="exportPage()" [disabled]="loading() || !entries().length">Export</button></div>
       </header>
     }
-    @if (loading()) { <p class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Loading audit records…</p> }
-    @if (error()) { <p class="error-banner" role="alert">{{ error() }}</p> }
+    @if (loading()) { <p class="loading flex items-center gap-[9px] text-[var(--text-secondary)]" role="status"><span class="spinner h-[17px] w-[17px] animate-[spin_.8s_linear_infinite] rounded-full border-2 border-[#dbe5f1] border-t-[var(--accent-blue)]" aria-hidden="true"></span>Loading audit records…</p> }
+    @if (error()) { <p class="error-banner rounded-[9px] border border-[var(--border-color)] px-[14px] py-3 text-[var(--error-color)]" role="alert">{{ error() }}</p> }
     @if (id) {
-      <a class="back-link" routerLink="/activity"><span aria-hidden="true">←</span> Back to audit log</a>
+      <a class="back-link mb-5 inline-flex items-center gap-[7px] font-semibold text-[var(--accent-blue)] no-underline" routerLink="/activity"><span aria-hidden="true">←</span> Back to audit log</a>
       @if (entry(); as record) {
-        <header class="detail-heading"><span class="eyebrow">{{ record.entityType }} ACTIVITY</span><h1>{{ record.summary }}</h1>
-          <p>{{ record.createdAt | date:'medium' }} · {{ record.actor?.fullName || 'System' }}</p></header>
-        <dl class="panel detail">
+        <header class="detail-heading mb-[18px]"><span class="eyebrow text-[.7rem] font-bold tracking-[.12em] text-[var(--accent-blue)]">{{ record.entityType }} ACTIVITY</span><h1 class="max-w-[900px] text-[clamp(1.35rem,2vw,1.8rem)] leading-[1.2]">{{ record.summary }}</h1>
+          <p class="m-0 text-xs text-[var(--text-secondary)]">{{ record.createdAt | date:'medium' }} · {{ record.actor?.fullName || 'System' }}</p></header>
+        <dl class="panel detail grid grid-cols-[minmax(130px,.35fr)_minmax(0,1fr)] gap-x-4 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-5 max-[420px]:grid-cols-1">
           <dt>Record ID</dt><dd>{{ record.id }}</dd>
           <dt>Organization ID</dt><dd>{{ record.organizationId || "Unavailable" }}</dd>
           @if (record.projectId) { <dt>Project ID</dt><dd>{{ record.projectId }}</dd> }
@@ -27,57 +27,57 @@
           @if (record.ipAddress) { <dt>IP address</dt><dd>{{ record.ipAddress }}</dd> }
           @if (record.userAgent) { <dt>User agent</dt><dd>{{ record.userAgent }}</dd> }
         </dl>
-        <div class="changes"><section><h3>Previous values</h3><pre>{{ record.oldValues | json }}</pre></section>
-          <section><h3>New values</h3><pre>{{ record.newValues | json }}</pre></section></div>
+        <div class="changes mt-[14px] flex flex-wrap items-stretch gap-3"><section class="min-w-0 flex-[1_1_280px] rounded-xl border border-[var(--border-color)] bg-[var(--surface-color)] p-4"><h3 class="mb-[10px] mt-0 text-[.95rem]">Previous values</h3><pre class="m-0 overflow-auto rounded-lg bg-[var(--surface-muted)] p-3 text-[.8rem]">{{ record.oldValues | json }}</pre></section>
+          <section class="min-w-0 flex-[1_1_280px] rounded-xl border border-[var(--border-color)] bg-[var(--surface-color)] p-4"><h3 class="mb-[10px] mt-0 text-[.95rem]">New values</h3><pre class="m-0 overflow-auto rounded-lg bg-[var(--surface-muted)] p-3 text-[.8rem]">{{ record.newValues | json }}</pre></section></div>
       }
     } @else {
-      <form class="panel filters" aria-label="Audit filters" [formGroup]="filters" (ngSubmit)="search()">
-        <div class="filter-grid">
-          <label class="search-field"><span>Search</span><span class="input-wrap">
-            <input formControlName="search" placeholder="Search by key, summary, or action"></span></label>
-          <label><span>User</span><input formControlName="actorUserId" placeholder="Anyone or user ID"></label>
-          <label><span>Action</span><input formControlName="action" placeholder="e.g. TICKET_CREATED"></label>
-          <label><span>From</span><input type="date" formControlName="from"></label>
-          <label><span>To</span><input type="date" formControlName="to"></label>
+      <form class="panel filters mb-4 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-3" aria-label="Audit filters" [formGroup]="filters" (ngSubmit)="search()">
+        <div class="filter-grid grid grid-cols-[minmax(200px,1.35fr)_repeat(4,minmax(120px,1fr))] items-end gap-[10px] max-[1000px]:grid-cols-3 max-[700px]:grid-cols-2 max-[700px]:gap-[11px] max-[420px]:grid-cols-1">
+          <label class="search-field grid min-w-0 gap-[5px] text-[11px] font-semibold max-[1000px]:col-span-2 max-[700px]:col-span-full max-[420px]:col-auto"><span class="text-[#475569]">Search</span><span class="input-wrap flex min-h-9 min-w-0 items-center rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] focus-within:border-[var(--accent-blue)] focus-within:outline-3 focus-within:outline-[rgb(59_130_246_/_12%)]">
+            <input class="min-h-9 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-xs font-normal text-[var(--text-primary)] placeholder:text-[#94a3b8] focus:border-[var(--accent-blue)] focus:outline-3 focus:outline-[rgb(59_130_246_/_12%)]" formControlName="search" placeholder="Search by key, summary, or action"></span></label>
+          <label class="grid min-w-0 gap-[5px] text-[11px] font-semibold"><span class="text-[#475569]">User</span><input class="min-h-9 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-xs font-normal text-[var(--text-primary)] placeholder:text-[#94a3b8] focus:border-[var(--accent-blue)] focus:outline-3 focus:outline-[rgb(59_130_246_/_12%)]" formControlName="actorUserId" placeholder="Anyone or user ID"></label>
+          <label class="grid min-w-0 gap-[5px] text-[11px] font-semibold"><span class="text-[#475569]">Action</span><input class="min-h-9 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-xs font-normal text-[var(--text-primary)] placeholder:text-[#94a3b8] focus:border-[var(--accent-blue)] focus:outline-3 focus:outline-[rgb(59_130_246_/_12%)]" formControlName="action" placeholder="e.g. TICKET_CREATED"></label>
+          <label class="grid min-w-0 gap-[5px] text-[11px] font-semibold"><span class="text-[#475569]">From</span><input class="min-h-9 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-xs font-normal text-[var(--text-primary)] focus:border-[var(--accent-blue)] focus:outline-3 focus:outline-[rgb(59_130_246_/_12%)]" type="date" formControlName="from"></label>
+          <label class="grid min-w-0 gap-[5px] text-[11px] font-semibold"><span class="text-[#475569]">To</span><input class="min-h-9 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-xs font-normal text-[var(--text-primary)] focus:border-[var(--accent-blue)] focus:outline-3 focus:outline-[rgb(59_130_246_/_12%)]" type="date" formControlName="to"></label>
         </div>
-        <details class="advanced-filters"><summary>More filters <span aria-hidden="true">⌄</span></summary>
-          <div class="advanced-grid">
-            <label><span>Entity type</span><input formControlName="entityType" placeholder="TICKET or PROJECT"></label>
-            <label><span>Entity key</span><input formControlName="entityKey" placeholder="e.g. RRFG-003"></label>
-            <label><span>Entity ID</span><input formControlName="entityId" placeholder="Entity UUID"></label>
+        <details class="advanced-filters mt-[10px] border-t border-[var(--border-color)]" #advancedFilters><summary class="flex w-fit min-w-[130px] cursor-pointer list-none justify-between pt-3 pb-[2px] text-[.82rem] font-semibold text-[var(--accent-blue)]">More filters <span class="transition-transform duration-[140ms]" [class.rotate-180]="advancedFilters.open" aria-hidden="true">⌄</span></summary>
+          <div class="advanced-grid grid grid-cols-3 gap-3 pt-3 max-[1000px]:grid-cols-1">
+            <label class="grid min-w-0 gap-[5px] text-[11px] font-semibold"><span class="text-[#475569]">Entity type</span><input class="min-h-9 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-xs font-normal placeholder:text-[#94a3b8] focus:border-[var(--accent-blue)]" formControlName="entityType" placeholder="TICKET or PROJECT"></label>
+            <label class="grid min-w-0 gap-[5px] text-[11px] font-semibold"><span class="text-[#475569]">Entity key</span><input class="min-h-9 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-xs font-normal placeholder:text-[#94a3b8] focus:border-[var(--accent-blue)]" formControlName="entityKey" placeholder="e.g. RRFG-003"></label>
+            <label class="grid min-w-0 gap-[5px] text-[11px] font-semibold"><span class="text-[#475569]">Entity ID</span><input class="min-h-9 w-full min-w-0 rounded-md border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-xs font-normal placeholder:text-[#94a3b8] focus:border-[var(--accent-blue)]" formControlName="entityId" placeholder="Entity UUID"></label>
           </div>
         </details>
-        <div class="actions"><button class="primary" type="submit" [disabled]="loading()">Apply filters</button>
-          <button type="button" (click)="reset()" [disabled]="loading()">Clear filters</button></div>
+        <div class="actions mt-3 flex flex-wrap gap-[9px]"><button class="primary min-h-[42px] rounded-lg border border-[var(--primary-color)] bg-[var(--primary-color)] px-3 py-[9px] text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-[.55]" type="submit" [disabled]="loading()">Apply filters</button>
+          <button class="min-h-[42px] rounded-lg border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-[.55]" type="button" (click)="reset()" [disabled]="loading()">Clear filters</button></div>
       </form>
       @if (entries().length) {
-        <div class="table panel"><table><thead><tr><th>When</th><th>User</th><th>Action</th><th>Item</th><th>Details</th></tr></thead>
+        <div class="table panel overflow-x-auto rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] max-[700px]:hidden"><table class="w-full min-w-[850px] border-collapse"><thead class="bg-white text-[11px] text-[var(--text-secondary)]"><tr><th class="border-b border-[var(--border-color)] px-[9px] py-[10px] text-left font-bold">When</th><th class="border-b border-[var(--border-color)] px-[9px] py-[10px] text-left font-bold">User</th><th class="border-b border-[var(--border-color)] px-[9px] py-[10px] text-left font-bold">Action</th><th class="border-b border-[var(--border-color)] px-[9px] py-[10px] text-left font-bold">Item</th><th class="border-b border-[var(--border-color)] px-[9px] py-[10px] text-left font-bold">Details</th></tr></thead>
           <tbody>@for (record of entries(); track record.id) {
-            <tr><td class="date-cell"><time [attr.datetime]="record.createdAt">{{ record.createdAt | date:'d MMM, h:mm a' }}</time></td>
-              <td><span class="actor"><span class="avatar">{{ initials(record.actor?.fullName) }}</span><strong>{{ record.actor?.fullName || 'System' }}</strong></span></td>
-              <td>{{ actionLabel(record.action) }}</td>
-              <td><a class="entity-link" [routerLink]="['/activity', record.id]">{{ record.entityKey || record.entityType }}</a></td>
-              <td class="details-cell"><a [routerLink]="['/activity', record.id]">{{ auditDetails(record) }}</a></td></tr>
+            <tr class="hover:bg-[var(--surface-muted)]"><td class="date-cell whitespace-nowrap border-b border-[var(--border-color)] px-[9px] py-[10px] text-[11px] text-[var(--text-secondary)]"><time [attr.datetime]="record.createdAt">{{ record.createdAt | date:'d MMM, h:mm a' }}</time></td>
+              <td class="border-b border-[var(--border-color)] px-[9px] py-[10px] text-[11px]"><span class="actor inline-flex min-w-0 items-center gap-[9px]"><span class="avatar grid h-7 w-7 flex-none place-items-center rounded-full bg-[#111318] text-[10px] font-bold text-white">{{ initials(record.actor?.fullName) }}</span><strong>{{ record.actor?.fullName || 'System' }}</strong></span></td>
+              <td class="border-b border-[var(--border-color)] px-[9px] py-[10px] text-[11px]">{{ actionLabel(record.action) }}</td>
+              <td class="border-b border-[var(--border-color)] px-[9px] py-[10px] text-[11px]"><a class="entity-link font-semibold text-[var(--link-color)] no-underline hover:underline" [routerLink]="['/activity', record.id]">{{ record.entityKey || record.entityType }}</a></td>
+              <td class="details-cell min-w-[200px] border-b border-[var(--border-color)] px-[9px] py-[10px] text-[11px] text-[var(--text-secondary)]"><a class="text-inherit no-underline hover:text-[var(--link-color)]" [routerLink]="['/activity', record.id]">{{ auditDetails(record) }}</a></td></tr>
           }</tbody></table></div>
-        <div class="mobile-events">@for (record of entries(); track record.id) {
-          <article class="event-card panel"><div class="event-card-top">
-              <span class="action-pill" [attr.data-action]="record.action">{{ actionLabel(record.action) }}</span>
-              <time [attr.datetime]="record.createdAt">{{ record.createdAt | date:'mediumDate' }}</time></div>
-            <a class="event-title" [routerLink]="['/activity', record.id]">{{ auditDetails(record) }}</a>
-            <div class="event-meta"><span class="actor"><span class="avatar">{{ initials(record.actor?.fullName) }}</span>{{ record.actor?.fullName || 'System' }}</span>
-              <span class="entity-pill">{{ record.entityKey || record.entityType }}</span></div></article>
+        <div class="mobile-events hidden gap-[10px] max-[700px]:grid">@for (record of entries(); track record.id) {
+          <article class="event-card panel min-w-0 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-[14px]"><div class="event-card-top flex items-center justify-between gap-[10px]">
+              <span class="action-pill mt-[6px] inline-flex w-fit max-w-full items-center overflow-wrap-anywhere rounded-full bg-[#edf4ff] px-2 py-1 text-[.68rem] font-bold text-[#315d9b] [&[data-action*='DELETED']]:bg-[#fff1f0] [&[data-action*='DELETED']]:text-[#b42318] [&[data-action*='REMOVED']]:bg-[#fff1f0] [&[data-action*='REMOVED']]:text-[#b42318] [&[data-action*='STATUS']]:bg-[#fff7e8] [&[data-action*='STATUS']]:text-[#9a5b00] [&[data-action*='UPDATED']]:bg-[#fff7e8] [&[data-action*='UPDATED']]:text-[#9a5b00] [&[data-action*='CHANGED']]:bg-[#fff7e8] [&[data-action*='CHANGED']]:text-[#9a5b00] max-[700px]:mt-0" [attr.data-action]="record.action">{{ actionLabel(record.action) }}</span>
+              <time class="text-[.76rem] text-[var(--text-secondary)]" [attr.datetime]="record.createdAt">{{ record.createdAt | date:'mediumDate' }}</time></div>
+            <a class="event-title my-[11px] block overflow-wrap-anywhere leading-[1.4] font-semibold text-[var(--accent-blue)] no-underline hover:underline" [routerLink]="['/activity', record.id]">{{ auditDetails(record) }}</a>
+            <div class="event-meta flex flex-wrap items-center justify-start gap-[10px]"><span class="actor inline-flex min-w-0 items-center gap-[9px]"><span class="avatar grid h-7 w-7 flex-none place-items-center rounded-full bg-[#111318] text-[10px] font-bold text-white">{{ initials(record.actor?.fullName) }}</span>{{ record.actor?.fullName || 'System' }}</span>
+              <span class="entity-pill inline-flex w-fit max-w-full items-center overflow-wrap-anywhere rounded-full bg-[var(--surface-muted)] px-[9px] py-[5px] text-[.78rem] font-semibold text-[#475569]">{{ record.entityKey || record.entityType }}</span></div></article>
         }</div>
       } @else if (!loading() && !error()) {
-        <div class="panel empty"><span class="empty-icon" aria-hidden="true">{{ hasFilters() ? '⌕' : '◷' }}</span>
-          <h2>{{ hasFilters() ? 'No matching activity' : 'No activity yet' }}</h2>
-          <p>{{ hasFilters() ? 'No audit records match these filters.' : 'No activity has been recorded for this organization.' }}</p>
-          @if (hasFilters()) { <button type="button" (click)="reset()">Clear filters</button> }
+        <div class="panel empty grid justify-items-center rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] px-5 py-9 text-center"><span class="empty-icon mb-3 grid h-12 w-12 place-items-center text-[1.6rem]" aria-hidden="true">{{ hasFilters() ? '⌕' : '◷' }}</span>
+          <h2 class="m-0 text-[1.05rem]">{{ hasFilters() ? 'No matching activity' : 'No activity yet' }}</h2>
+          <p class="mb-4 mt-[6px] text-sm text-[var(--text-secondary)]">{{ hasFilters() ? 'No audit records match these filters.' : 'No activity has been recorded for this organization.' }}</p>
+          @if (hasFilters()) { <button class="min-h-[42px] rounded-lg border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-sm font-semibold hover:bg-[var(--surface-muted)]" type="button" (click)="reset()">Clear filters</button> }
         </div>
       }
       @if (totalPages() > 1) {
-        <nav class="pagination panel" aria-label="Audit log pages"><span>Page <strong>{{ page() + 1 }}</strong> of <strong>{{ totalPages() }}</strong></span><div>
-          <button type="button" (click)="load(page() - 1)" [disabled]="loading() || page() === 0">Previous</button>
-          <button class="primary" type="button" (click)="load(page() + 1)" [disabled]="loading() || page() + 1 >= totalPages()">Next</button>
+        <nav class="pagination panel mt-[14px] flex items-center justify-between gap-3 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] px-[14px] py-3 text-[.85rem] text-[var(--text-secondary)] max-[700px]:items-start max-[700px]:flex-col" aria-label="Audit log pages"><span>Page <strong>{{ page() + 1 }}</strong> of <strong>{{ totalPages() }}</strong></span><div class="flex gap-2 max-[700px]:w-full">
+          <button class="min-h-[42px] flex-1 rounded-lg border border-[var(--input-border-color)] bg-[var(--surface-color)] px-3 py-[9px] text-sm font-semibold hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-[.55]" type="button" (click)="load(page() - 1)" [disabled]="loading() || page() === 0">Previous</button>
+          <button class="primary min-h-[42px] flex-1 rounded-lg border border-[var(--primary-color)] bg-[var(--primary-color)] px-3 py-[9px] text-sm font-semibold text-white hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-[.55]" type="button" (click)="load(page() + 1)" [disabled]="loading() || page() + 1 >= totalPages()">Next</button>
         </div></nav>
       }
     }

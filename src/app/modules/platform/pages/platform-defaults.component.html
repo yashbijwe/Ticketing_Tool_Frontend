@@ -1,20 +1,21 @@
 
-    <h1>Platform defaults</h1>
-    <p>These defaults apply when a new organization is created.</p>
-    @if (loading()) { <p role="status">Loading defaults…</p> }
-    @if (error()) { <p role="alert">{{ error() }}</p> }
-    @if (notice()) { <p role="status">{{ notice() }}</p> }
+    <section class="w-full max-w-[1480px] text-[var(--text-primary)]"><h1 class="mb-1 mt-0 text-[26px] leading-[1.2]">Platform defaults</h1>
+    <p class="text-[var(--text-secondary)]">These defaults apply when a new organization is created.</p>
+    @if (loading()) { <p class="text-[var(--text-secondary)]" role="status">Loading defaults…</p> }
+    @if (error()) { <p class="text-[var(--error-color)]" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="text-[var(--success-color)]" role="status">{{ notice() }}</p> }
     @if (ready() && canManage()) {
-      <form [formGroup]="form" (ngSubmit)="save()">
-        <label>Ticket prefix<input formControlName="defaultTicketPrefix" maxlength="5"></label>
-        <label>Support prefix<input formControlName="defaultSupportPrefix" maxlength="5"></label>
-        <label>Maximum attachment size (MB)<input type="number" formControlName="defaultMaxAttachmentMb" min="1" max="100"></label>
-        <label>Support SLA (hours)<input type="number" formControlName="defaultSupportSlaHours" min="1" max="168"></label>
-        <label>Timezone<input formControlName="defaultTimezone" maxlength="60"></label>
-        <p>Prefixes use 2–5 uppercase letters.</p>
-        <button type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : 'Save defaults' }}</button>
+      <form class="grid max-w-[420px] gap-[14px]" [formGroup]="form" (ngSubmit)="save()">
+        <label class="grid gap-2">Ticket prefix<input class="min-h-[38px] rounded-[var(--radius)] border border-[var(--input-border-color)] p-2" formControlName="defaultTicketPrefix" maxlength="5"></label>
+        <label class="grid gap-2">Support prefix<input class="min-h-[38px] rounded-[var(--radius)] border border-[var(--input-border-color)] p-2" formControlName="defaultSupportPrefix" maxlength="5"></label>
+        <label class="grid gap-2">Maximum attachment size (MB)<input class="min-h-[38px] rounded-[var(--radius)] border border-[var(--input-border-color)] p-2" type="number" formControlName="defaultMaxAttachmentMb" min="1" max="100"></label>
+        <label class="grid gap-2">Support SLA (hours)<input class="min-h-[38px] rounded-[var(--radius)] border border-[var(--input-border-color)] p-2" type="number" formControlName="defaultSupportSlaHours" min="1" max="168"></label>
+        <label class="grid gap-2">Timezone<input class="min-h-[38px] rounded-[var(--radius)] border border-[var(--input-border-color)] p-2" formControlName="defaultTimezone" maxlength="60"></label>
+        <p class="m-0 text-[13px] text-[var(--text-secondary)]">Prefixes use 2–5 uppercase letters.</p>
+        <button class="w-max min-h-[38px] rounded-[var(--radius)] border border-[var(--primary-color)] bg-[var(--primary-color)] p-2 text-white disabled:opacity-[.55]" type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : 'Save defaults' }}</button>
       </form>
     } @else if (!loading() && canManage()) {
-      <button type="button" (click)="load()">Retry</button>
+      <button class="min-h-[38px] w-max rounded-[var(--radius)] border border-[var(--primary-color)] bg-[var(--primary-color)] p-2 text-white" type="button" (click)="load()">Retry</button>
     }
+    </section>
   

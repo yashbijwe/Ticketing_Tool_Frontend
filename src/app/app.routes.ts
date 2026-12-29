@@ -31,6 +31,7 @@ export const routes: Routes = [
         loadComponent: () => import('./shared/components/workspace-list.component').then(m => m.WorkspaceListComponent),
         data: { title: 'IT Support', supportView },
       })),
+      { path: 'it-support/agents/:agentId', canActivate: [supportAccessGuard], loadComponent: () => import('./modules/support/pages/support-agent-detail.component').then(m => m.SupportAgentDetailComponent), data: { supportView: 'agents' } },
       ...['agents', 'categories', 'reports'].map(supportView => ({
         path: 'it-support/' + supportView, canActivate: [supportAccessGuard],
         loadComponent: () => import('./modules/support/pages/support-management.component').then(m => m.SupportManagementComponent),

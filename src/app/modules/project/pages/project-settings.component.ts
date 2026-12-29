@@ -20,7 +20,7 @@ const dateRangeValidator: ValidatorFn = control => {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './project-settings.component.html',
-  styleUrl: './project-settings.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class ProjectSettingsComponent implements OnInit {
   readonly project = signal<ProjectDetail | null>(null);

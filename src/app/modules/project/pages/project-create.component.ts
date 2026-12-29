@@ -24,7 +24,7 @@ const dateRangeValidator: ValidatorFn = (control: AbstractControl): ValidationEr
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './project-create.component.html',
-  styleUrl: './project-create.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class ProjectCreateComponent implements OnInit {
   readonly templates = signal<ProjectTemplate[]>([]);

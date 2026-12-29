@@ -89,6 +89,53 @@ describe('Support lists', () => {
     expect(fixture.componentInstance.totalElements()).toBe(1);
   });
 
+  it('combines submitted and assigned requests for an IT Support Agent without duplicate rows', () => {
+    const ownRequest = {
+      id: 'own', subject: 'My request', requestNumber: 'IT-001',
+      requester: {id: 'agent'}, assignedAgent: null,
+    };
+    const assignedRequest = {
+      id: 'assigned', subject: 'Assigned request', requestNumber: 'IT-002',
+      requester: {id: 'other'}, assignedAgent: {id: 'agent'},
+    };
+    const duplicateRequest = {
+      id: 'same', subject: 'Request assigned to its requester', requestNumber: 'IT-003',
+      requester: {id: 'agent'}, assignedAgent: {id: 'agent'},
+    };
+    const getRequests = vi.fn((query: Record<string, unknown>) => of({data: {
+      content: query['requesterId'] ? [ownRequest, duplicateRequest] : [assignedRequest, duplicateRequest],
+      totalPages: 1,
+      totalElements: 2,
+    }}));
+    TestBed.configureTestingModule({providers: [
+      provideRouter([]), provideHttpClient(),
+      {provide: ActivatedRoute, useValue: {snapshot: {data: {title: 'IT Support', supportView: 'mine'}}}},
+      {provide: ItSupportService, useValue: {getRequests, getStats: vi.fn()}},
+      {provide: PermissionStore, useValue: {
+        effective: () => ({userId: 'agent', organizationRole: 'IT_SUPPORT_AGENT'}),
+        supportLinks: () => [
+          {path: 'mine', label: 'IT Support Requests'},
+          {path: 'assigned', label: 'Assigned Requests'},
+        ],
+        canSubmitSupport: () => true,
+        canViewAllSupport: () => false,
+        canViewSupportRequest: (requesterId: string, assignedAgentId?: string) =>
+          requesterId === 'agent' || assignedAgentId === 'agent',
+      }},
+    ]});
+    const fixture = TestBed.createComponent(WorkspaceListComponent);
+    fixture.detectChanges();
+
+    expect(getRequests).toHaveBeenCalledTimes(2);
+    expect(getRequests).toHaveBeenCalledWith(expect.objectContaining({requesterId: 'agent'}));
+    expect(getRequests).toHaveBeenCalledWith(expect.objectContaining({assignedAgentId: 'agent'}));
+    expect(fixture.componentInstance.rows().map(row => row.subject)).toEqual([
+      'My request', 'Request assigned to its requester', 'Assigned request',
+    ]);
+    expect(fixture.nativeElement.textContent).not.toContain('Requests you have submitted or that are assigned to you.');
+    expect(fixture.nativeElement.textContent).not.toContain('Submitted by you or assigned to you');
+  });
+
   it('shows ticket details returned by ticket key lookup', () => {
     const getTicketByKey = vi.fn(() => of({data: {
       id: 'ticket-1', ticketKey: 'PROJ-101', title: 'Login issue', status: 'OPEN',
@@ -146,10 +193,19 @@ describe('Support lists', () => {
 
   it('shows all organization requests in IT Support Requests for an authorized Organization Admin', () => {
     const content = [
-      { id: 'one', subject: 'Admin request', requester: {id: 'admin'} },
-      { id: 'two', subject: 'Employee request', requester: {id: 'employee'} },
+      {
+        id: 'one', requestNumber: 'IT-001', subject: 'Admin request', category: 'Hardware',
+        requester: {id: 'admin', fullName: 'Admin User'}, priority: 'HIGH', status: 'IN_PROGRESS',
+        createdAt: '2026-12-29T10:00:00Z',
+      },
+      {
+        id: 'two', requestNumber: 'IT-002', subject: 'Employee request', category: 'Software',
+        requester: {id: 'employee', fullName: 'Employee User'}, priority: 'MEDIUM', status: 'OPEN',
+        createdAt: '2026-12-28T10:00:00Z',
+      },
     ];
     const getRequests = vi.fn(() => of({data: {content, totalPages: 1, totalElements: 2}}));
+    const canViewSupportRequest = vi.fn((_requesterId: string) => true);
     TestBed.configureTestingModule({providers: [
       provideRouter([]), provideHttpClient(),
       {provide: ActivatedRoute, useValue: {snapshot: {data: {title: 'IT Support', supportView: 'mine'}}}},
@@ -160,13 +216,30 @@ describe('Support lists', () => {
         canSubmitSupport: () => true,
         canViewAllSupport: () => true,
         isSupportAdmin: () => false,
-        canViewSupportRequest: () => true,
+        canViewSupportRequest,
       }},
     ]});
     const fixture = TestBed.createComponent(WorkspaceListComponent);
-    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
     expect(getRequests).toHaveBeenCalledWith(expect.not.objectContaining({requesterId: expect.anything()}));
     expect(fixture.componentInstance.rows().map(row => row.subject)).toEqual(['Admin request', 'Employee request']);
     expect(fixture.componentInstance.totalElements()).toBe(2);
+    expect(fixture.nativeElement.querySelector('.queue-tabs')).toBeNull();
+
+    canViewSupportRequest.mockImplementation((requesterId: string) => requesterId !== 'employee');
+    fixture.detectChanges();
+    const header = fixture.nativeElement.querySelector('.table .thead');
+    const rows = [...fixture.nativeElement.querySelectorAll('.table .tr')];
+    const tableClasses = [...fixture.nativeElement.querySelector('.table').classList] as string[];
+    const headerTemplate = tableClasses.find(className => className.startsWith('[&_.thead]:!grid-cols-'));
+    expect(header.querySelectorAll('span')).toHaveLength(7);
+    expect(rows).toHaveLength(2);
+    expect(rows.map(row => [...row.children].map(cell => cell.textContent.trim()))).toEqual([
+      ['IT-001', 'Admin request', 'Hardware', 'Admin User', 'High', 'In Progress', expect.any(String)],
+      ['IT-002', 'Employee request', 'Software', 'Employee User', 'Medium', 'Open', expect.any(String)],
+    ]);
+    expect(rows.every(row => row.children.length === 7)).toBe(true);
+    expect(headerTemplate).toBeDefined();
+    expect(tableClasses).toContain(`[&_.tr]:${headerTemplate?.replace('[&_.thead]:', '')}`);
   });
 });

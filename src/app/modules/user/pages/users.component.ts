@@ -26,8 +26,7 @@ const userStatuses: UserStatus[] = ['ACTIVE', 'DEACTIVATED'];
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './users.component.html',
-  styleUrl: './users.component.scss'
+  templateUrl: './users.component.html'
 })
 export class UsersComponent implements OnInit {
   readonly roles = organizationRoles;

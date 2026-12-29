@@ -1,88 +1,88 @@
 
-    <section class="page">
-      <header class="page-header">
+    <section class="page mx-auto w-full max-w-[1480px]">
+      <header class="page-header mb-4 flex items-center justify-between gap-[18px] max-[720px]:items-start max-[720px]:flex-col">
         <div>
-          <nav>@if(permissions.activeProject(); as active){ {{active.projectName}} / My Work }@else{ Workspace / My Work }</nav>
-          <h1>My work</h1>
-          <p>Tickets and requests assigned to you across all projects.</p>
+          <nav class="text-xs text-[var(--text-secondary)]">@if(permissions.activeProject(); as active){ {{active.projectName}} / My Work }@else{ Workspace / My Work }</nav>
+          <h1 class="mb-1 mt-[6px] text-2xl leading-[1.2]">My work</h1>
+          <p class="m-0 text-[13px] text-[var(--text-secondary)]">Tickets and requests assigned to you across all projects.</p>
         </div>
       </header>
       @if (permissions.activeProject(); as active) {
         @if (!permissions.hasProjectPermission(active.projectId, 'PROJECT_VIEW') && !canViewTickets() && !canCreateTickets()) {
-          <section class="panel">
-            <h2>{{active.projectName}} ({{active.projectKey}})</h2>
-            <p>Your current role has no dashboard or ticket access for this project. Contact your project administrator if you need access.</p>
+          <section class="panel min-w-0 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-4 shadow-[var(--card-shadow)]">
+            <h2 class="m-0 text-[15px]">{{active.projectName}} ({{active.projectKey}})</h2>
+            <p class="text-[var(--text-secondary)]">Your current role has no dashboard or ticket access for this project. Contact your project administrator if you need access.</p>
           </section>
         }
       }
-      @if(error()){<div class="alert" role="alert">{{error()}}</div>}
-      @if(!data() && !error() && canViewTickets()){<p class="loading" role="status">Loading your work...</p>}
+      @if(error()){<div class="alert mb-4 rounded-[var(--radius)] bg-[var(--error-bg)] p-3 text-[var(--error-color)]" role="alert">{{error()}}</div>}
+      @if(!data() && !error() && canViewTickets()){<p class="loading p-[22px] text-center text-xs text-[var(--text-secondary)]" role="status">Loading your work...</p>}
       @if(data(); as work){
         @if (!inProjectContext() && canViewTickets()) {
-        <div class="kpis">
-          <article><span>Assigned to me</span><strong>{{work.kpis.totalAssignedOpenTickets}}</strong><small>Across {{work.myProjects.length}} projects</small></article>
-          <article><span>In progress</span><strong>{{work.kpis.inProgressTickets}}</strong><small>Currently being worked on</small></article>
-          <article><span>Due this week</span><strong>{{work.kpis.dueNextSevenDays}}</strong><small>Upcoming deadlines</small></article>
-          <article class="overdue-card"><span>Overdue</span><strong>{{work.kpis.overdueTickets}}</strong><small>Needs attention</small></article>
+        <div class="kpis mb-4 grid grid-cols-4 gap-3 max-[900px]:grid-cols-2 max-[500px]:grid-cols-1 max-[500px]:gap-2">
+          <article class="grid min-h-[90px] content-start gap-[3px] rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-[13px_15px]"><span class="text-xs font-semibold text-[var(--text-secondary)]">Assigned to me</span><strong class="text-[26px] leading-[1.15] text-[var(--primary-color)] max-[500px]:text-[23px]">{{work.kpis.totalAssignedOpenTickets}}</strong><small class="text-[11px] text-[var(--text-secondary)]">Across {{work.myProjects.length}} projects</small></article>
+          <article class="grid min-h-[90px] content-start gap-[3px] rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-[13px_15px]"><span class="text-xs font-semibold text-[var(--text-secondary)]">In progress</span><strong class="text-[26px] leading-[1.15] text-[var(--primary-color)] max-[500px]:text-[23px]">{{work.kpis.inProgressTickets}}</strong><small class="text-[11px] text-[var(--text-secondary)]">Currently being worked on</small></article>
+          <article class="grid min-h-[90px] content-start gap-[3px] rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-[13px_15px]"><span class="text-xs font-semibold text-[var(--text-secondary)]">Due this week</span><strong class="text-[26px] leading-[1.15] text-[var(--primary-color)] max-[500px]:text-[23px]">{{work.kpis.dueNextSevenDays}}</strong><small class="text-[11px] text-[var(--text-secondary)]">Upcoming deadlines</small></article>
+          <article class="overdue-card grid min-h-[90px] content-start gap-[3px] rounded-[10px] border border-[#050505] bg-[#050505] p-[13px_15px] max-[500px]:min-h-[84px] max-[500px]:p-[11px]"><span class="text-xs font-semibold text-[#c6cbd2]">Overdue</span><strong class="text-[26px] leading-[1.15] text-white max-[500px]:text-[23px]">{{work.kpis.overdueTickets}}</strong><small class="text-[11px] text-[#c6cbd2]">Needs attention</small></article>
         </div>
 
         }
       }
-      <div class="dashboard-grid" [class.support-only]="!canViewTickets()">
+      <div class="dashboard-grid grid grid-cols-[minmax(0,1.85fr)_minmax(285px,1fr)] items-start gap-4 max-[1100px]:grid-cols-1" [ngClass]="!canViewTickets() ? 'grid-cols-1' : ''">
           @if (canViewTickets()) {
           @if(data(); as work) {
-          <section class="tickets-panel panel">
-            <div class="panel-heading">
-              <h2>My tickets</h2>
+          <section class="tickets-panel panel min-w-0 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-4 shadow-[var(--card-shadow)]">
+            <div class="panel-heading flex items-center justify-between gap-3">
+              <h2 class="m-0 text-[15px]">My tickets</h2>
             </div>
-            <div class="filters" role="group" aria-label="Filter tickets">
-              @for (option of filters; track option) { <button type="button" [class.selected]="filter()===option" (click)="filter.set(option)">{{option}}</button> }
+            <div class="filters my-3 flex gap-[6px] overflow-x-auto" role="group" aria-label="Filter tickets">
+              @for (option of filters; track option) { <button class="h-[29px] shrink-0 rounded-full border border-transparent bg-[#f0f2f5] px-3 text-xs font-semibold text-[#46505d] hover:bg-[#e5e9ef]" type="button" [ngClass]="filter()===option ? 'bg-[#111] text-white hover:bg-[#111]' : ''" (click)="filter.set(option)">{{option}}</button> }
             </div>
-            <div class="ticket-table">
-              <div class="thead"><span>ID</span><span>Title</span><span>Project</span><span>Priority</span><span>Status</span><span>Due</span></div>
+            <div class="ticket-table overflow-x-auto">
+              <div class="thead grid h-[34px] min-w-[620px] grid-cols-[62px_minmax(145px,1.7fr)_minmax(95px,1fr)_64px_92px_54px] items-center gap-2 px-2 text-[10px] font-bold text-[var(--text-secondary)]"><span>ID</span><span>Title</span><span>Project</span><span>Priority</span><span>Status</span><span>Due</span></div>
               @for (ticket of filteredTickets(); track ticket.id) {
-                <a class="tr" [routerLink]="['/tickets',ticket.id]">
-                  <b>{{ticket.ticketKey}}</b><span class="ticket-title">{{ticket.title}}</span><span>{{ticket.projectName}}</span>
-                  <span class="priority" [class.high]="ticket.priority==='HIGH'||ticket.priority==='CRITICAL'">{{statusLabel(ticket.priority)}}</span>
-                  <span class="status" [attr.data-status]="ticket.status">{{statusLabel(ticket.status)}}</span>
-                  <span class="due-date" [class.overdue]="ticket.overdue">{{ticket.dueDate ? (ticket.dueDate | date:'d MMM') : '—'}}</span>
+                <a class="tr grid min-h-[43px] min-w-[620px] grid-cols-[62px_minmax(145px,1.7fr)_minmax(95px,1fr)_64px_92px_54px] items-center gap-2 border-t border-[#edf0f3] px-2 py-[7px] text-[11px] text-[var(--text-primary)] no-underline hover:bg-[#f8fafc]" [routerLink]="['/tickets',ticket.id]">
+                  <b class="text-[11px] text-[var(--link-color)]">{{ticket.ticketKey}}</b><span class="ticket-title min-w-0 [overflow-wrap:anywhere]">{{ticket.title}}</span><span>{{ticket.projectName}}</span>
+                  <span class="priority w-fit rounded-full bg-[#edf1f5] px-2 py-1 text-[10px] font-bold text-[#566170]" [ngClass]="ticket.priority==='HIGH'||ticket.priority==='CRITICAL' ? 'bg-[#111] text-white' : ''">{{statusLabel(ticket.priority)}}</span>
+                  <span class="status w-fit max-w-full overflow-wrap-anywhere rounded-full bg-[#edf3fa] px-2 py-1 text-[10px] font-bold text-[#34638e] data-[status=IN_PROGRESS]:bg-[#3372b5] data-[status=IN_PROGRESS]:text-white data-[status=RESOLVED]:bg-[#e8f5ed] data-[status=RESOLVED]:text-[#32754b] data-[status=CLOSED]:bg-[#e8f5ed] data-[status=CLOSED]:text-[#32754b] data-[status=OPEN]:border data-[status=OPEN]:border-[#cbd3dd] data-[status=OPEN]:bg-white data-[status=OPEN]:text-[#414b58]" [attr.data-status]="ticket.status">{{statusLabel(ticket.status)}}</span>
+                  <span class="due-date whitespace-nowrap text-[var(--text-secondary)]" [ngClass]="ticket.overdue ? 'font-bold text-[var(--error-color)]' : ''">{{ticket.dueDate ? (ticket.dueDate | date:'d MMM') : '—'}}</span>
                 </a>
-              } @empty { <p class="empty">No assigned tickets match this filter.</p> }
+              } @empty { <p class="empty p-[22px] text-center text-xs text-[var(--text-secondary)]">No assigned tickets match this filter.</p> }
             </div>
           </section>
           } @else if(error()) {
-            <section class="tickets-panel panel"><h2>My tickets</h2><p class="empty">Ticket work could not be loaded.</p></section>
+            <section class="tickets-panel panel min-w-0 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-4 shadow-[var(--card-shadow)]"><h2 class="m-0 text-[15px]">My tickets</h2><p class="empty p-[22px] text-center text-xs text-[var(--text-secondary)]">Ticket work could not be loaded.</p></section>
           }
 
           }
-          <aside class="right-column">
+          <aside class="right-column grid gap-4 max-[1100px]:grid-cols-2 max-[720px]:grid-cols-1">
             @if (permissions.canWorkSupportQueue()) {
-            <section class="panel">
-              <div class="panel-heading"><h2>Requests assigned to me</h2></div>
-              @if (assignedSupportError()) { <p class="alert" role="alert">{{assignedSupportError()}}</p> }
-              @if (assignedSupportLoading()) { <p class="loading" role="status">Loading assigned requests...</p> }
+            <section class="panel min-w-0 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-4 shadow-[var(--card-shadow)]">
+              <div class="panel-heading flex items-center justify-between gap-3"><h2 class="m-0 text-[15px]">Requests assigned to me</h2></div>
+              @if (assignedSupportError()) { <p class="alert rounded-[var(--radius)] bg-[var(--error-bg)] p-3 text-[var(--error-color)]" role="alert">{{assignedSupportError()}}</p> }
+              @if (assignedSupportLoading()) { <p class="loading p-[22px] text-center text-xs text-[var(--text-secondary)]" role="status">Loading assigned requests...</p> }
               @for (request of assignedSupportRequests(); track request.id) {
-                <a class="support-row" [routerLink]="['/it-support',request.id]"><div><strong>{{request.subject}}</strong><small>{{request.requestNumber}} · {{request.category}} · {{request.createdAt|date:'d MMM'}}</small></div><span class="status" [attr.data-status]="request.status">{{statusLabel(request.status)}}</span></a>
-              } @empty { @if(!assignedSupportLoading() && !assignedSupportError()) { <p class="empty">No support requests assigned to you.</p> } }
+                <a class="support-row flex min-h-[58px] items-center justify-between gap-[10px] border-t border-[#edf0f3] py-[9px] text-[var(--text-primary)] no-underline" [routerLink]="['/it-support',request.id]"><div class="grid min-w-0 gap-1"><strong class="overflow-wrap-anywhere text-xs">{{request.subject}}</strong><small class="text-[10px] text-[var(--text-secondary)]">{{request.requestNumber}} · {{request.category}} · {{request.createdAt|date:'d MMM'}}</small></div><span class="status w-fit max-w-full shrink-0 rounded-full bg-[#edf3fa] px-2 py-1 text-[10px] font-bold text-[#34638e]" [attr.data-status]="request.status">{{statusLabel(request.status)}}</span></a>
+              } @empty { @if(!assignedSupportLoading() && !assignedSupportError()) { <p class="empty p-[22px] text-center text-xs text-[var(--text-secondary)]">No support requests assigned to you.</p> } }
             </section>
             } @else if (permissions.canSubmitSupport()) {
             @if(data(); as work) {
-              <section class="panel">
-                <div class="panel-heading"><h2>My IT support requests</h2></div>
+              <section class="panel min-w-0 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-4 shadow-[var(--card-shadow)]">
+                <div class="panel-heading flex items-center justify-between gap-3"><h2 class="m-0 text-[15px]">My IT support requests</h2></div>
                 @for (request of work.openSupportRequests; track request.id) {
-                  <a class="support-row" [routerLink]="['/it-support',request.id]"><div><strong>{{request.subject}}</strong><small>{{request.requestNumber}} · {{request.category}} · {{request.createdAt|date:'d MMM'}}</small></div><span class="status" [attr.data-status]="request.status">{{statusLabel(request.status)}}</span></a>
-                } @empty { <p class="empty">No IT Support requests</p> }
+                  <a class="support-row flex min-h-[58px] items-center justify-between gap-[10px] border-t border-[#edf0f3] py-[9px] text-[var(--text-primary)] no-underline" [routerLink]="['/it-support',request.id]"><div class="grid min-w-0 gap-1"><strong class="overflow-wrap-anywhere text-xs">{{request.subject}}</strong><small class="text-[10px] text-[var(--text-secondary)]">{{request.requestNumber}} · {{request.category}} · {{request.createdAt|date:'d MMM'}}</small></div><span class="status w-fit max-w-full shrink-0 rounded-full bg-[#edf3fa] px-2 py-1 text-[10px] font-bold text-[#34638e]" [attr.data-status]="request.status">{{statusLabel(request.status)}}</span></a>
+                } @empty { <p class="empty p-[22px] text-center text-xs text-[var(--text-secondary)]">No IT Support requests</p> }
               </section>
             } @else if(error()) {
-              <section class="panel"><h2>My IT support requests</h2><p class="empty">Support requests are unavailable right now.</p></section>
+              <section class="panel min-w-0 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-4 shadow-[var(--card-shadow)]"><h2 class="m-0 text-[15px]">My IT support requests</h2><p class="empty p-[22px] text-center text-xs text-[var(--text-secondary)]">Support requests are unavailable right now.</p></section>
             }
             }
             @if (permissions.hasOrganizationPermission('ORG_VIEW_AUDIT_LOG') && canViewTickets()) {
-            <section class="panel">
-              <h2>Recent Activity</h2>
+            <section class="panel min-w-0 rounded-[10px] border border-[var(--border-color)] bg-[var(--surface-color)] p-4 shadow-[var(--card-shadow)]">
+              <h2 class="m-0 text-[15px]">Recent Activity</h2>
               @for (activity of recentActivity(); track activity.id) {
-                <div class="activity-row"><span class="activity-dot"></span><div><strong>{{activity.actorFullName||'System'}} {{statusLabel(activity.actionType)}} <a [routerLink]="['/tickets',activity.ticketId]">{{activity.ticketId}}</a></strong><time>{{activity.createdAt|date:'medium'}}</time></div></div>
-              } @empty { <p class="empty">No recent authorized activity</p> }
+                <div class="activity-row flex gap-[9px] border-t border-[#edf0f3] py-[11px]"><span class="activity-dot mt-1 h-[7px] w-[7px] flex-none rounded-full bg-[var(--primary-color)]"></span><div class="grid min-w-0 gap-1 text-[11px]"><strong>{{activity.actorFullName||'System'}} {{statusLabel(activity.actionType)}} <a class="no-underline" [routerLink]="['/tickets',activity.ticketId]">{{activity.ticketId}}</a></strong><time class="text-[10px] text-[var(--text-secondary)]">{{activity.createdAt|date:'medium'}}</time></div></div>
+              } @empty { <p class="empty p-[22px] text-center text-xs text-[var(--text-secondary)]">No recent authorized activity</p> }
             </section>
             }
           </aside>

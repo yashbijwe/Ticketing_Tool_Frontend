@@ -22,7 +22,7 @@ const allowedTransitions: Record<TicketStatus, TicketStatus[]> = {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './ticket-detail.component.html',
-  styleUrl: './ticket-detail.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class TicketDetailComponent implements OnInit {
   readonly ticket = signal<TicketDetail | null>(null);

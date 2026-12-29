@@ -9,7 +9,7 @@ import { PlatformService } from '../services/platform.service';
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './platform-templates.component.html',
-  styleUrl: './platform-templates.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class PlatformTemplatesComponent implements OnInit {
   readonly templates = signal<ProjectTemplate[]>([]);

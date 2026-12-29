@@ -1,22 +1,22 @@
 
-    <section class="page">
-      <header><nav><a routerLink="/tickets">Tickets</a> / <a [routerLink]="['/tickets',ticketId]">{{ticket()?.ticketKey || 'Ticket'}}</a> / Edit</nav><h1>Edit ticket</h1></header>
-      @if (loading()) { <p class="muted">Loading ticket...</p> }
-      @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+    <section class="page mx-auto w-full max-w-[1480px] text-[var(--text-primary)]">
+      <header class="mb-5"><nav class="text-xs text-[var(--text-secondary)]"><a class="text-inherit no-underline" routerLink="/tickets">Tickets</a> / <a class="text-inherit no-underline" [routerLink]="['/tickets',ticketId]">{{ticket()?.ticketKey || 'Ticket'}}</a> / Edit</nav><h1 class="my-[6px] text-[26px] leading-[1.2]">Edit ticket</h1></header>
+      @if (loading()) { <p class="text-[var(--text-secondary)]">Loading ticket...</p> }
+      @if (error()) { <div class="error rounded-[var(--radius)] bg-[var(--error-bg)] p-3 text-[var(--error-color)]" role="alert">{{ error() }}</div> }
       @if (ticket(); as current) {
         <form [formGroup]="form" (ngSubmit)="save()">
-          <div class="fields">
-            <label>Ticket type<select formControlName="type">@for(type of ticketTypes;track type){<option [value]="type">{{typeLabel(type)}}</option>}</select></label>
-            <label>Priority<select formControlName="priority"><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></label>
-            <label class="wide">Title<input formControlName="title" maxlength="250"></label>
-            <label class="wide">Description<textarea formControlName="description" maxlength="20000" rows="7"></textarea></label>
-            @if (canAssign()) { <label>Assignee<select formControlName="assigneeUserId"><option value="">Unassigned</option>@for(member of members();track member.userId){<option [value]="member.userId">{{member.fullName}} · {{member.email}}</option>}</select></label> }
-            <label>Parent ticket<select formControlName="parentTicketId"><option value="">No parent</option>@for(item of parentTickets();track item.id){<option [value]="item.id">{{item.ticketKey}} · {{item.title}}</option>}</select></label>
-            <label>Story points<input type="number" min="0" formControlName="storyPoints"></label>
-            <label>Due date<input type="date" formControlName="dueDate"></label>
-            <label class="wide">Labels<input formControlName="labels" placeholder="Separate labels with commas"></label>
+          <div class="fields grid grid-cols-2 gap-4 max-[700px]:grid-cols-1">
+            <label class="grid gap-[7px] text-[13px] font-semibold">Ticket type<select class="h-11 w-full rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[10px]" formControlName="type">@for(type of ticketTypes;track type){<option [value]="type">{{typeLabel(type)}}</option>}</select></label>
+            <label class="grid gap-[7px] text-[13px] font-semibold">Priority<select class="h-11 w-full rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[10px]" formControlName="priority"><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></label>
+            <label class="wide col-span-full grid gap-[7px] text-[13px] font-semibold max-[700px]:col-auto">Title<input class="h-11 w-full rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[10px]" formControlName="title" maxlength="250"></label>
+            <label class="wide col-span-full grid gap-[7px] text-[13px] font-semibold max-[700px]:col-auto">Description<textarea class="h-auto min-h-[120px] w-full resize-y rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] p-[10px]" formControlName="description" maxlength="20000" rows="7"></textarea></label>
+            @if (canAssign()) { <label class="grid gap-[7px] text-[13px] font-semibold">Assignee<select class="h-11 w-full rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[10px]" formControlName="assigneeUserId"><option value="">Unassigned</option>@for(member of members();track member.userId){<option [value]="member.userId">{{member.fullName}} · {{member.email}}</option>}</select></label> }
+            <label class="grid gap-[7px] text-[13px] font-semibold">Parent ticket<select class="h-11 w-full rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[10px]" formControlName="parentTicketId"><option value="">No parent</option>@for(item of parentTickets();track item.id){<option [value]="item.id">{{item.ticketKey}} · {{item.title}}</option>}</select></label>
+            <label class="grid gap-[7px] text-[13px] font-semibold">Story points<input class="h-11 w-full rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[10px]" type="number" min="0" formControlName="storyPoints"></label>
+            <label class="grid gap-[7px] text-[13px] font-semibold">Due date<input class="h-11 w-full rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[10px]" type="date" formControlName="dueDate"></label>
+            <label class="wide col-span-full grid gap-[7px] text-[13px] font-semibold max-[700px]:col-auto">Labels<input class="h-11 w-full rounded-[var(--radius)] border border-[var(--input-border-color)] bg-[var(--surface-color)] px-[10px]" formControlName="labels" placeholder="Separate labels with commas"></label>
           </div>
-          <div class="actions"><a class="secondary" [routerLink]="['/tickets',ticketId]">Cancel</a><button class="primary" type="submit" [disabled]="form.invalid || saving()">{{saving()?'Saving...':'Save changes'}}</button></div>
+          <div class="actions mt-[18px] flex items-center justify-end gap-[10px]"><a class="secondary inline-flex h-10 items-center rounded-[var(--radius)] border border-[var(--input-border-color)] px-[15px] text-[var(--text-secondary)] no-underline" [routerLink]="['/tickets',ticketId]">Cancel</a><button class="primary h-10 rounded-[var(--radius)] border-0 bg-[var(--primary-color)] px-[15px] font-bold text-white disabled:opacity-[.55]" type="submit" [disabled]="form.invalid || saving()">{{saving()?'Saving...':'Save changes'}}</button></div>
         </form>
       }
     </section>

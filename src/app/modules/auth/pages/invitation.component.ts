@@ -8,8 +8,7 @@ import { InvitationService } from '../services/invitation.service';
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './invitation.component.html',
-  styleUrl: './invitation.component.scss'
+  templateUrl: './invitation.component.html'
 })
 export class InvitationComponent {
   readonly mode: 'accept' | 'decline';

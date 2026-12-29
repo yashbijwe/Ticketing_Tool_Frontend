@@ -50,6 +50,7 @@ describe('workspace permission guards', () => {
         { path: 'projects/:projectId/settings', component: TestPage, canActivate: [projectPermissionGuard('PROJECT_EDIT_SETTINGS')] },
         { path: 'tickets/create', component: TestPage, canActivate: [ticketCreateGuard] },
         { path: 'it-support/all', pathMatch: 'full', redirectTo: 'it-support/mine' },
+        { path: 'it-support/agents/:agentId', component: TestPage, canActivate: [supportAccessGuard], data: {supportView: 'agents'} },
         ...['mine','create','assigned','reports','agents'].map(supportView => ({
           path: 'it-support/' + supportView, component: TestPage, canActivate: [supportAccessGuard], data: {supportView}
         })),
@@ -68,6 +69,15 @@ describe('workspace permission guards', () => {
   ] as const)('checks %s access to support/%s', async (organizationRole, view, allowed) => {
     const url = '/it-support/' + view;
     expect(await navigate(url, { organizationRole, organizationPermissions: ['SUPPORT_SUBMIT_REQUEST', 'SUPPORT_WORK_QUEUE'] }))
+      .toBe(allowed ? url : '/access-denied');
+  });
+
+  it.each([
+    ['IT_SUPPORT_ADMIN', true],
+    ['ORG_ADMIN', false],
+  ] as const)('checks %s access to individual agent details', async (organizationRole, allowed) => {
+    const url = '/it-support/agents/agent-42';
+    expect(await navigate(url, { organizationRole, organizationPermissions: ['SUPPORT_WORK_QUEUE'] }))
       .toBe(allowed ? url : '/access-denied');
   });
 

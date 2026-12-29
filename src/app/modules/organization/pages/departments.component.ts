@@ -14,8 +14,7 @@ interface UserOption { id: string; fullName: string; email: string; status: stri
 @Component({
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './departments.component.html',
-  styleUrl: './departments.component.scss'
+  templateUrl: './departments.component.html'
 })
 export class DepartmentsComponent implements OnInit {
   readonly directory = signal<UserSummary[]>([]);

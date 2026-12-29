@@ -18,7 +18,7 @@ interface AgentOption { id: string; fullName: string; email: string; }
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './support-detail.component.html',
-  styleUrl: './support-detail.component.scss'
+  host: { class: 'block min-w-0' }
 })
 export class SupportDetailComponent implements OnInit {
   readonly request = signal<SupportRequestDetail | null>(null);

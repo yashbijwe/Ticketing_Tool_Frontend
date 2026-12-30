@@ -102,11 +102,15 @@ describe('DashboardComponent', () => {
       { id: 'support-assigned', requestNumber: 'REQ-088', subject: 'Laptop charger replacement', category: 'HARDWARE', status: 'IN_PROGRESS', createdAt: '2026-12-29' },
     ] } }));
     permissions.canWorkSupportQueue.mockReturnValue(true);
+    permissions.hasAnyProjectPermission.mockReturnValue(false);
 
     fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
 
     expect(support.getRequests).toHaveBeenCalledWith({ assignedAgentId: 'member-1', page: 0, size: 20 });
+    expect([...fixture.nativeElement.querySelector('.dashboard-grid').classList]).toContain('!grid-cols-1');
+    expect([...fixture.nativeElement.querySelector('.right-column').classList]).toContain('grid-cols-1');
+    expect([...fixture.nativeElement.querySelector('.right-column section').classList]).toContain('w-full');
     expect(fixture.nativeElement.textContent).toContain('Requests assigned to me');
     expect(fixture.nativeElement.textContent).toContain('REQ-088');
     expect(fixture.nativeElement.textContent).toContain('Laptop charger replacement');

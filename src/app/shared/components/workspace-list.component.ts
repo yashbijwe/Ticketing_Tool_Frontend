@@ -114,7 +114,7 @@ export class WorkspaceListComponent implements OnInit {
 
   canCreate(): boolean {
     if (this.title === 'Projects') return this.permissions.canCreateProject();
-    if (this.title === 'Tickets') return this.permissions.hasAnyProjectPermission('TICKET_CREATE');
+    if (this.title === 'Tickets') return this.permissions.canCreateTicket();
     if (this.title === 'IT Support') return this.permissions.canSubmitSupport();
     return false;
   }

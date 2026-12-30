@@ -66,9 +66,7 @@ export const organizationPermissionGuard = (...required: string[]): CanActivateF
 
 export const ticketCreateGuard: CanActivateFn = route => {
   const projectId = route.queryParamMap.get('projectId');
-  return authorize(store => projectId === null
-    ? store.hasAnyProjectPermission('TICKET_CREATE')
-    : store.hasProjectPermission(projectId, 'TICKET_CREATE'));
+  return authorize(store => store.canCreateTicket(projectId));
 };
 
 export const projectPermissionGuard = (...required: string[]): CanActivateFn => route => {

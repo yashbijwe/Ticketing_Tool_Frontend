@@ -313,6 +313,13 @@ export class PermissionStore {
     return grants.includes(permission) || this.organizationPermissions().includes(permission);
   }
 
+  canCreateTicket(projectId?: string | null): boolean {
+    if (this.effective()?.organizationRole === 'ORG_ADMIN') return false;
+    return projectId
+      ? this.hasProjectPermission(projectId, 'TICKET_CREATE')
+      : this.hasAnyProjectPermission('TICKET_CREATE');
+  }
+
   canDeleteTicket(projectId: string): boolean {
     const organizationRole = this.effective()?.organizationRole;
     const projectRole = this.projectRoles()[projectId]?.projectRole;

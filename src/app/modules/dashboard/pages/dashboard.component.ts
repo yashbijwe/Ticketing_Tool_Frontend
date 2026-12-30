@@ -84,9 +84,7 @@ export class DashboardComponent {
   });
   readonly canCreateTickets = computed(() => {
     const projectId = this.permissions.activeProject()?.projectId;
-    return projectId
-      ? this.permissions.hasProjectPermission(projectId, 'TICKET_CREATE')
-      : this.permissions.hasAnyProjectPermission('TICKET_CREATE');
+    return this.permissions.canCreateTicket(projectId);
   });
   readonly authorizedTickets = computed(() => {
     const activeProjectId = this.permissions.activeProject()?.projectId;

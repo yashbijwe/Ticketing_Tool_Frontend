@@ -65,7 +65,7 @@ export class TicketCreateComponent implements OnInit {
       next: response => {
         const available = (response.data?.content || []).filter(project =>
           this.permissions.projectRoles()[project.id]?.projectId === project.id &&
-          this.permissions.hasProjectPermission(project.id, 'TICKET_CREATE'));
+          this.permissions.canCreateTicket(project.id));
         this.projects.set(available);
         const requestedProject = this.form.controls.projectId.value;
         if (requestedProject && available.some(project => project.id === requestedProject)) this.loadProjectFields();
@@ -94,7 +94,7 @@ export class TicketCreateComponent implements OnInit {
     this.form.patchValue({ assigneeUserId: '', parentTicketId: '' });
     this.members.set([]);
     this.parentTickets.set([]);
-    if (!this.permissions.hasProjectPermission(projectId, 'TICKET_CREATE')) return;
+    if (!this.permissions.canCreateTicket(projectId)) return;
     if (this.canAssign()) {
       this.memberService.getMembers(projectId).subscribe({
         next: response => {
@@ -148,7 +148,7 @@ export class TicketCreateComponent implements OnInit {
   removeFile(file: File): void { this.files.update(files => files.filter(item => item !== file)); }
 
   submit(): void {
-    if (!this.permissions.hasProjectPermission(this.form.controls.projectId.value, 'TICKET_CREATE') || this.form.invalid || this.submitting()) { this.form.markAllAsTouched(); return; }
+    if (!this.permissions.canCreateTicket(this.form.controls.projectId.value) || this.form.invalid || this.submitting()) { this.form.markAllAsTouched(); return; }
     this.submitting.set(true);
     this.error.set('');
     const value = this.form.getRawValue();

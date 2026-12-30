@@ -54,6 +54,15 @@ describe('Support lists', () => {
     const metrics = [...fixture.nativeElement.querySelectorAll('.support-metrics article')];
     expect(metrics).toHaveLength(4);
     expect(metrics.map(metric => metric.querySelector('strong')?.textContent)).toEqual(['3', '2', '4', '1']);
+    expect([...fixture.nativeElement.querySelector('.support-metrics').classList]).toEqual(expect.arrayContaining([
+      '!grid-cols-1',
+      'sm:!grid-cols-2',
+      'xl:!grid-cols-4',
+    ]));
+    const toolbar = fixture.nativeElement.querySelector('.toolbar');
+    expect([...toolbar.classList]).toContain('lg:flex-row');
+    expect([...fixture.nativeElement.querySelector('.filter-controls').classList]).toContain('sm:grid-cols-3');
+    expect([...fixture.nativeElement.querySelector('.ticket-table').classList]).toContain('overflow-x-auto');
   });
 
   it.each([
@@ -154,6 +163,7 @@ describe('Support lists', () => {
         activeProject: () => null,
         hasProjectPermission: () => true,
         hasAnyProjectPermission: () => false,
+        canCreateTicket: () => false,
       }},
     ]});
     const fixture = TestBed.createComponent(WorkspaceListComponent);
@@ -181,6 +191,7 @@ describe('Support lists', () => {
         activeProject: () => null,
         hasProjectPermission: () => true,
         hasAnyProjectPermission: () => false,
+        canCreateTicket: () => false,
       }},
     ]});
     const fixture = TestBed.createComponent(WorkspaceListComponent);
@@ -228,9 +239,9 @@ describe('Support lists', () => {
 
     canViewSupportRequest.mockImplementation((requesterId: string) => requesterId !== 'employee');
     fixture.detectChanges();
-    const header = fixture.nativeElement.querySelector('.table .thead');
-    const rows = [...fixture.nativeElement.querySelectorAll('.table .tr')];
-    const tableClasses = [...fixture.nativeElement.querySelector('.table').classList] as string[];
+    const header = fixture.nativeElement.querySelector('.ticket-table .thead');
+    const rows = [...fixture.nativeElement.querySelectorAll('.ticket-table .tr')];
+    const tableClasses = [...fixture.nativeElement.querySelector('.ticket-table').classList] as string[];
     const headerTemplate = tableClasses.find(className => className.startsWith('[&_.thead]:!grid-cols-'));
     expect(header.querySelectorAll('span')).toHaveLength(7);
     expect(rows).toHaveLength(2);
@@ -241,5 +252,68 @@ describe('Support lists', () => {
     expect(rows.every(row => row.children.length === 7)).toBe(true);
     expect(headerTemplate).toBeDefined();
     expect(tableClasses).toContain(`[&_.tr]:${headerTemplate?.replace('[&_.thead]:', '')}`);
+  });
+
+  it('lets the ticket list fill the workspace content width', () => {
+    TestBed.configureTestingModule({providers: [
+      provideRouter([]), provideHttpClient(),
+      {provide: ActivatedRoute, useValue: {snapshot: {data: {title: 'Tickets'}}}},
+      {provide: TicketService, useValue: {
+        getTickets: vi.fn(() => of({data: {content: [], totalPages: 1, totalElements: 0}})),
+      }},
+      {provide: PermissionStore, useValue: {
+        activeProject: () => null,
+        hasProjectPermission: () => true,
+        hasAnyProjectPermission: () => true,
+        canCreateTicket: () => false,
+      }},
+    ]});
+    const fixture = TestBed.createComponent(WorkspaceListComponent);
+    fixture.detectChanges();
+
+    const table = fixture.nativeElement.querySelector('.ticket-table');
+    expect(table).not.toBeNull();
+    expect(table.classList).toContain('block');
+    expect(table.classList).toContain('w-full');
+    expect(table.classList).toContain('min-w-0');
+    expect(table.classList).toContain('max-w-full');
+  });
+
+  it('shows Create Ticket only when the permission store allows ticket creation', () => {
+    TestBed.configureTestingModule({providers: [
+      provideRouter([]), provideHttpClient(),
+      {provide: ActivatedRoute, useValue: {snapshot: {data: {title: 'Tickets'}}}},
+      {provide: TicketService, useValue: {
+        getTickets: vi.fn(() => of({data: {content: [], totalPages: 1, totalElements: 0}})),
+      }},
+      {provide: PermissionStore, useValue: {
+        activeProject: () => null,
+        canCreateTicket: () => false,
+      }},
+    ]});
+    const fixture = TestBed.createComponent(WorkspaceListComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.canCreate()).toBe(false);
+    expect(fixture.nativeElement.querySelector('header a.primary')).toBeNull();
+  });
+
+  it('keeps Create Ticket visible when an authorized non-admin can create tickets', () => {
+    TestBed.configureTestingModule({providers: [
+      provideRouter([]), provideHttpClient(),
+      {provide: ActivatedRoute, useValue: {snapshot: {data: {title: 'Tickets'}}}},
+      {provide: TicketService, useValue: {
+        getTickets: vi.fn(() => of({data: {content: [], totalPages: 1, totalElements: 0}})),
+      }},
+      {provide: PermissionStore, useValue: {
+        activeProject: () => null,
+        canCreateTicket: () => true,
+      }},
+    ]});
+    const fixture = TestBed.createComponent(WorkspaceListComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.canCreate()).toBe(true);
+    expect(fixture.nativeElement.querySelector('header a.primary')?.textContent.trim()).toBe('Create Ticket');
   });
 });

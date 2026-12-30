@@ -99,6 +99,11 @@ export class WorkspaceListComponent implements OnInit {
     if (path === 'mine') return 'My requests';
     return path;
   }
+  emptyMessage(): string {
+    if (this.supportView === 'escalations') return 'No escalations match these filters.';
+    if (this.supportView) return 'No IT support requests match these filters.';
+    return `No ${this.title.toLowerCase()} match these filters.`;
+  }
   get primaryColumn(): string { return this.title === 'IT Support' ? 'Request' : this.title === 'Projects' ? 'Project' : 'Work item'; }
   get secondaryColumn(): string { return this.title === 'IT Support' ? 'Category' : this.title === 'Projects' ? 'Department / key' : 'Type / category'; }
 

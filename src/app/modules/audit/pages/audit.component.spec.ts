@@ -30,6 +30,14 @@ describe('AuditComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Project Manager');
     expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/activity/entry-1');
+    const tableContainer = fixture.nativeElement.querySelector('.audit-table');
+    const table = tableContainer.querySelector('table');
+    expect(tableContainer.classList).toContain('w-full');
+    expect(tableContainer.classList).toContain('max-w-full');
+    expect(tableContainer.classList).toContain('overflow-x-auto');
+    expect(table.classList).toContain('table-fixed');
+    expect(table.querySelectorAll('col')).toHaveLength(5);
+    expect(table.querySelector('col:last-child').classList.length).toBe(0);
 
     fixture.componentInstance.filters.patchValue({ entityType: ' TICKET ', action: 'STATUS_CHANGED' });
     fixture.componentInstance.search();

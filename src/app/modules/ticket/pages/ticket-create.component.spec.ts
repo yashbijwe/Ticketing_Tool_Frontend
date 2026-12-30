@@ -13,10 +13,12 @@ import { TicketCreateComponent } from './ticket-create.component';
 describe('TicketCreateComponent', () => {
   let fixture: ComponentFixture<TicketCreateComponent>;
   let grants: Set<string>;
+  let organizationRole: string;
   let createTicket: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     grants = new Set(['TICKET_CREATE']);
+    organizationRole = 'ORGANIZATION_MEMBER';
     createTicket = vi.fn(() => of({ data: { id: 'ticket-1' } }));
     await TestBed.configureTestingModule({
       imports: [TicketCreateComponent],
@@ -26,6 +28,8 @@ describe('TicketCreateComponent', () => {
         { provide: PermissionStore, useValue: {
           projectRoles: () => ({ 'project-1': { projectId: 'project-1' } }),
           hasProjectPermission: (_projectId: string, permission: string) => grants.has(permission),
+          canCreateTicket: (projectId?: string) => organizationRole !== 'ORG_ADMIN' &&
+            (projectId === 'project-1' && grants.has('TICKET_CREATE')),
         } },
         {
           provide: ProjectService,
@@ -74,5 +78,21 @@ describe('TicketCreateComponent', () => {
     fixture.componentInstance.submit();
 
     expect(navigate).toHaveBeenCalledWith(['/tickets']);
+  });
+
+  it('does not offer or submit ticket creation to an organization admin', () => {
+    organizationRole = 'ORG_ADMIN';
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+    fixture.componentInstance.form.patchValue({
+      projectId: 'project-1',
+      type: 'TASK',
+      title: 'Prepare release notes',
+    });
+
+    expect(fixture.componentInstance.projects()).toEqual([]);
+    expect((fixture.nativeElement.querySelector('button[form="ticket-create-form"]') as HTMLButtonElement).disabled).toBe(true);
+    fixture.componentInstance.submit();
+    expect(createTicket).not.toHaveBeenCalled();
   });
 });

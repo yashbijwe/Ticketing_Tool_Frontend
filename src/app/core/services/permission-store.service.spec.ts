@@ -296,6 +296,25 @@ describe('PermissionStore project context', () => {
     await firstValueFrom(permissions.activateProject('beta'));
 
     expect(permissions.hasProjectPermission('beta', 'TICKET_CREATE')).toBe(true);
+    expect(permissions.canCreateTicket('beta')).toBe(true);
+    expect(permissions.canCreateTicket()).toBe(true);
+  });
+
+  it('does not allow organization admins to create tickets despite project-level grants', async () => {
+    const beta = { ...allPermissions.projectRoles['beta'], effectiveProjectPermissions: ['PROJECT_VIEW', 'TICKET_VIEW', 'TICKET_CREATE'] };
+    auth.setSession({ ...auth.session()!, orgRole: 'ORG_ADMIN' });
+    access.getEffectivePermissions.mockReturnValue(of({ data: {
+      ...allPermissions,
+      organizationRole: 'ORG_ADMIN',
+      projectRoles: { ...allPermissions.projectRoles, beta },
+    } }));
+    await firstValueFrom(permissions.activateProject('beta'));
+
+    expect(auth.session()?.orgRole).toBe('ORG_ADMIN');
+    expect(permissions.activeProject()?.assignedRoleCode).toBe('DEVELOPER');
+    expect(permissions.hasProjectPermission('beta', 'TICKET_CREATE')).toBe(true);
+    expect(permissions.canCreateTicket('beta')).toBe(false);
+    expect(permissions.canCreateTicket()).toBe(false);
   });
 
   it('rejects project IDs that are not in the backend membership response', async () => {

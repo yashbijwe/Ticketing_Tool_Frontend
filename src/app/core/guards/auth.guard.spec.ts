@@ -141,6 +141,7 @@ describe('workspace permission guards', () => {
 
   it('allows a Project Manager to create tickets in their project without an organization ticket grant', async () => {
     expect(await navigate('/tickets/create?projectId=alpha', {
+      organizationRole: 'ORGANIZATION_MEMBER',
       organizationPermissions: [],
       projectRoles: {
         alpha: { projectId: 'alpha', projectKey: 'ALPHA', projectName: 'Alpha', projectRole: 'PROJECT_MANAGER', effectiveProjectPermissions: ['TICKET_CREATE'] },
@@ -151,12 +152,24 @@ describe('workspace permission guards', () => {
   it('allows ticket creation with an assigned project membership and TICKET_CREATE permission', async () => {
     const url = '/tickets/create?projectId=beta';
     expect(await navigate(url, {
+      organizationRole: 'ORGANIZATION_MEMBER',
       organizationPermissions: [],
       projectRoles: {
         beta: { projectId: 'beta', projectKey: 'BETA', projectName: 'Beta', projectRole: 'DEVELOPER',
           effectiveProjectPermissions: ['TICKET_CREATE'] },
       },
     })).toBe(url);
+  });
+
+  it('denies ORG_ADMIN ticket creation even when the project grant exists', async () => {
+    expect(await navigate('/tickets/create?projectId=alpha', {
+      organizationRole: 'ORG_ADMIN',
+      organizationPermissions: [],
+      projectRoles: {
+        alpha: { projectId: 'alpha', projectKey: 'ALPHA', projectName: 'Alpha',
+          projectRole: 'PROJECT_ADMIN', effectiveProjectPermissions: ['TICKET_CREATE'] },
+      },
+    })).toBe('/access-denied');
   });
 
   it('denies ticket creation without an assigned project membership', async () => {

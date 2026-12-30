@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, HostListener, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router } from '@angular/router';
 import { AuthStore } from '../../core/services/auth-store.service';
@@ -43,6 +43,12 @@ export class MainLayoutComponent {
   };
 
   headerRole(): string { return this.permissions.activeProject()?.assignedRoleCode || this.auth.session()?.orgRole || 'User'; }
+  @HostListener('document:keydown.escape')
+  closeOverlays(): void {
+    this.sidebarOpen.set(false);
+    this.profileOpen.set(false);
+    this.switchProjectsOpen.set(false);
+  }
   roleLabel(role: string): string { return role.replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, char => char.toUpperCase()); }
   isPlatformAdmin(): boolean { return this.permissions.platformSuperAdmin(); }
   switchOrganizationRole(): void {

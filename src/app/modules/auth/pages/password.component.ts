@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, isDevMode, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -40,7 +40,10 @@ export class PasswordComponent {
     this.message.set('');
     if (this.mode === 'forgot') {
       this.auth.forgotPassword({ email: this.form.controls.email.value }).pipe(finalize(() => this.loading.set(false))).subscribe({
-        next: response => { this.message.set(response.data?.message || response.message || 'If an active account exists, reset instructions have been issued.'); this.resetToken.set(response.data?.devResetToken || ''); },
+        next: response => {
+          this.message.set(response.data?.message || response.message || 'If an active account exists, reset instructions have been issued.');
+          this.resetToken.set(isDevMode() ? response.data?.devResetToken || '' : '');
+        },
         error: error => this.error.set(error?.error?.message || 'Unable to request a password reset.'),
       });
     } else if (this.mode === 'reset') {
